@@ -1,4 +1,7 @@
 
+'use client';
+
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { File, PlusCircle } from 'lucide-react';
 import {
@@ -10,9 +13,11 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
+import Link from 'next/link';
 
 const products = [
   {
+    id: 'prod001',
     name: 'Aromatic Bliss Coffee Beans',
     packing: '40 pcs in a cartoon',
     variants: [
@@ -22,6 +27,7 @@ const products = [
     ],
   },
   {
+    id: 'prod002',
     name: 'Sunrise Citrus Tea',
     packing: '100 pcs in a cartoon',
     variants: [
@@ -30,6 +36,7 @@ const products = [
     ],
   },
   {
+    id: 'prod003',
     name: 'Organic Honey',
     packing: '50 pcs in a cartoon',
     variants: [
@@ -38,6 +45,7 @@ const products = [
     ],
   },
   {
+    id: 'prod004',
     name: 'Spicy Chili Oil',
     packing: '120 pcs in a cartoon',
     variants: [
@@ -45,6 +53,7 @@ const products = [
     ],
   },
   {
+    id: 'prod005',
     name: 'Gourmet Pasta',
     packing: '30 pcs in a cartoon',
     variants: [
@@ -52,6 +61,7 @@ const products = [
     ],
   },
   {
+    id: 'prod006',
     name: 'Extra Virgin Olive Oil',
     packing: '20 pcs in a cartoon',
     variants: [
@@ -60,6 +70,7 @@ const products = [
     ],
   },
   {
+    id: 'prod007',
     name: 'Meat Masala',
     packing: '180 pcs in a cartoon',
     variants: [
@@ -68,6 +79,7 @@ const products = [
     ],
   },
   {
+    id: 'prod008',
     name: 'Garam Masala',
     packing: '180 pcs in a cartoon',
     variants: [
@@ -76,6 +88,7 @@ const products = [
     ],
   },
   {
+    id: 'prod009',
     name: 'Shambhar Masala',
     packing: '150 pcs in a cartoon',
     variants: [
@@ -85,28 +98,48 @@ const products = [
 ];
 
 export default function ProductsPage() {
+  const router = useRouter();
+
+  const handleRowClick = (productId: string) => {
+    router.push(`/products/${productId}`);
+  };
+
+  const handleExportPDF = () => {
+    // Placeholder for PDF export functionality
+    console.log("Exporting to PDF...");
+    alert("PDF export functionality is not yet implemented.");
+  };
+
+  const handleExportExcel = () => {
+    // Placeholder for Excel export functionality
+    console.log("Exporting to Excel...");
+    alert("Excel export functionality is not yet implemented.");
+  };
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold tracking-tight">Product Catalog</h1>
         <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" className="h-8 gap-1">
+            <Button size="sm" variant="outline" className="h-8 gap-1" onClick={handleExportPDF}>
               <File className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                 Export to PDF
               </span>
             </Button>
-            <Button size="sm" variant="outline" className="h-8 gap-1">
+            <Button size="sm" variant="outline" className="h-8 gap-1" onClick={handleExportExcel}>
               <File className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                 Export to Excel
               </span>
             </Button>
-            <Button size="sm" className="h-8 gap-1">
-              <PlusCircle className="h-3.5 w-3.5" />
-              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                Add Product
-              </span>
+            <Button asChild size="sm" className="h-8 gap-1">
+              <Link href="/products/new">
+                <PlusCircle className="h-3.5 w-3.5" />
+                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                  Add Product
+                </span>
+              </Link>
             </Button>
         </div>
       </div>
@@ -121,7 +154,7 @@ export default function ProductsPage() {
           </TableHeader>
           <TableBody>
             {products.map((product) => (
-              <TableRow key={product.name}>
+              <TableRow key={product.id} onClick={() => handleRowClick(product.id)} className="cursor-pointer">
                 <TableCell className="font-medium">{product.name}</TableCell>
                 <TableCell>
                   <div className="flex flex-wrap gap-2">
