@@ -16,170 +16,155 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { BarChart, AreaChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Bar, Area, Cell } from 'recharts';
+import { ArrowUpRight, DollarSign, ShoppingCart, Users } from 'lucide-react';
+import { BarChart, LineChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Bar, Line, Legend } from 'recharts';
+import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 
-const winLossData = [
-  { value: 10 }, { value: -5 }, { value: 15 }, { value: 8 }, { value: -3 }, { value: 12 }, { value: -6 }, { value: 18 },
-  { value: 10 }, { value: 5 }, { value: -15 }, { value: -8 }, { value: 3 }, { value: -12 }, { value: 6 }, { value: -18 },
+const salesData = [
+    { name: 'Jan', sales: 4000 },
+    { name: 'Feb', sales: 3000 },
+    { name: 'Mar', sales: 5000 },
+    { name: 'Apr', sales: 4500 },
+    { name: 'May', sales: 6000 },
+    { name: 'Jun', sales: 5500 },
 ];
 
-const purchaseFunnelData = [
-  { name: 'Buy Now', value: 85, percentage: '34%' },
-  { name: 'Company Info', value: 23, percentage: '100%' },
-  { name: 'Billing Info', value: 23, percentage: '87%' },
-  { name: 'Confirm', value: 15, percentage: '100%' },
-  { name: 'Complete', value: 15, percentage: '' },
+const recentOrders = [
+    { id: 'ORD001', customer: 'Liam Johnson', status: 'Delivered', amount: '₹250.00' },
+    { id: 'ORD002', customer: 'Olivia Smith', status: 'Dispatched', amount: '₹150.00' },
+    { id: 'ORD003', customer: 'Noah Williams', status: 'Pending', amount: '₹350.00' },
 ];
 
-const hourlyViewsData = Array.from({ length: 120 }, (_, i) => ({
-  name: `Jul ${19 + Math.floor(i / 24)}`,
-  uv: 200 + Math.random() * 600 + (Math.sin(i / 20) * 150),
-}));
-
-const signUpFunnelData = [
-  { name: 'Started Registration', value: 406, percentage: '85%' },
-  { name: 'Added Info', value: 215, percentage: '80%' },
-  { name: 'Completed Registration', value: 122, percentage: '' },
+const topProducts = [
+    { name: 'Aromatic Bliss Coffee Beans', sold: 120 },
+    { name: 'Sunrise Citrus Tea', sold: 98 },
+    { name: 'Meat Masala', sold: 85 },
 ];
-
-const uxProjectsData = {
-  Backlog: ['Dashboard Teleportation Feature', 'PIP-boy Integration', 'iOS 16 App', 'Time Travel'],
-  'In Progress': ['Lottery Predictor', '4K Guage Set', 'Netflix Connector', 'Guitar Flame Thrower'],
-  Delivered: ['AR UI', 'Biometric Monitoring', 'Robotic Lawnmower'],
-  'UX QA': ['Klipfolio Neuro', 'Danger button', 'Mach 3 speed', 'Avatar sync'],
-  Finished: ['Remote controller', 'Notebook connector', 'icoffee connector'],
-};
 
 
 export default function DashboardPage() {
   return (
-    <div className="flex flex-col gap-8 p-4 md:p-8">
+    <div className="flex flex-col gap-8">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold tracking-tight">UX Operations</h1>
-        <div className="text-lg font-semibold">Klipfolio</div>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <StatCard title="Customers Won Yesterday" mainStat="5.6%" subStat="74.6% of plan" data={winLossData} />
-        <StatCard title="Customers Lost Yesterday" mainStat=".05%" subStat="125% of plan" data={winLossData} accentColor="hsl(var(--destructive))" />
-        <StatCard title="Users Active Two Days in a Row" mainStat="62.4%" subStat="118% of plan" data={winLossData} />
+        <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card>
-          <CardHeader>
-            <CardTitle>Purchase Funnel (Today)</CardTitle>
-            <CardDescription className="text-3xl font-bold pt-2">22.94%</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="h-[150px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={purchaseFunnelData} margin={{ top: 20, right: 0, left: 0, bottom: 0 }}>
-                  <Bar dataKey="value" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-            <div className="flex justify-around text-xs text-muted-foreground mt-2">
-              {purchaseFunnelData.map((d, i) => (
-                <div key={d.name} className="flex items-center gap-1">
-                  <span>{d.name}</span>
-                  <span className="font-bold text-foreground">{d.percentage}</span>
-                  {i < purchaseFunnelData.length - 2 && <span>&rarr;</span>}
-                </div>
-              ))}
-            </div>
-          </CardContent>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+                <DollarSign className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">₹45,231.89</div>
+                <p className="text-xs text-muted-foreground">+20.1% from last month</p>
+            </CardContent>
         </Card>
         <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">New Customers</CardTitle>
+                <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">+235</div>
+                <p className="text-xs text-muted-foreground">+18.1% from last month</p>
+            </CardContent>
+        </Card>
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Orders</CardTitle>
+                <ShoppingCart className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">+1,234</div>
+                <p className="text-xs text-muted-foreground">+19% from last month</p>
+            </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7">
+        <Card className="lg:col-span-4">
           <CardHeader>
-            <CardTitle>Hourly Dashboard Views (Past 5 Days)</CardTitle>
+            <CardTitle>Sales Overview</CardTitle>
+            <CardDescription>A summary of your sales for the last 6 months.</CardDescription>
           </CardHeader>
-          <CardContent className="h-[200px]">
+          <CardContent className="h-[300px]">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={hourlyViewsData} margin={{ top: 5, right: 20, left: -20, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="colorUv" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.4}/>
-                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <XAxis dataKey="name" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} interval={23} />
-                <YAxis tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
-                <Tooltip contentStyle={{ fontSize: '12px', borderRadius: '0.5rem' }} />
-                <Area type="monotone" dataKey="uv" stroke="hsl(var(--primary))" fillOpacity={1} fill="url(#colorUv)" strokeWidth={2} />
-              </AreaChart>
+                <LineChart data={salesData} margin={{ top: 5, right: 20, left: -10, bottom: 5 }}>
+                    <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
+                    <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `₹${value/1000}K`} />
+                    <Tooltip
+                        contentStyle={{
+                            backgroundColor: "hsl(var(--background))",
+                            borderColor: "hsl(var(--border))",
+                            borderRadius: "0.5rem"
+                        }}
+                    />
+                    <Legend wrapperStyle={{fontSize: "14px"}} />
+                    <Line type="monotone" dataKey="sales" stroke="hsl(var(--primary))" strokeWidth={2} activeDot={{ r: 8 }} />
+                </LineChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="lg:col-span-3">
           <CardHeader>
-            <CardTitle>Sign Up Funnel (Today)</CardTitle>
-            <CardDescription className="text-3xl font-bold pt-2">60.16%</CardDescription>
+            <CardTitle>Recent Orders</CardTitle>
+            <CardDescription>An overview of your most recent orders.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="h-[150px]">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={signUpFunnelData} margin={{ top: 20, right: 0, left: 0, bottom: 0 }}>
-                  <Bar dataKey="value" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-             <div className="flex justify-around text-xs text-muted-foreground mt-2">
-              {signUpFunnelData.map((d, i) => (
-                <div key={d.name} className="flex items-center gap-1">
-                  <span>{d.name}</span>
-                  <span className="font-bold text-foreground">{d.percentage}</span>
-                   {i < signUpFunnelData.length - 2 && <span>&rarr;</span>}
-                </div>
-              ))}
-            </div>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Customer</TableHead>
+                            <TableHead>Status</TableHead>
+                            <TableHead className="text-right">Amount</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {recentOrders.map((order) => (
+                            <TableRow key={order.id}>
+                                <TableCell>{order.customer}</TableCell>
+                                <TableCell>{order.status}</TableCell>
+                                <TableCell className="text-right">{order.amount}</TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+                <Button asChild size="sm" className="w-full mt-4 gap-1">
+                    <Link href="/orders">
+                        View All Orders
+                        <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                </Button>
           </CardContent>
         </Card>
       </div>
 
-      <Card>
+       <Card>
         <CardHeader>
-          <CardTitle>UX Projects</CardTitle>
+          <CardTitle>Top Selling Products</CardTitle>
+          <CardDescription>Your best performing products this month.</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            {Object.entries(uxProjectsData).map(([status, tasks]) => (
-              <div key={status}>
-                <h3 className="font-semibold text-sm mb-2">{status}</h3>
-                <div className="flex flex-col gap-2">
-                  {tasks.map((task) => (
-                    <div key={task} className="text-sm p-2 bg-muted/50 rounded-md">{task}</div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
+             <div className="h-[200px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={topProducts} margin={{ top: 20, right: 20, left: -10, bottom: 5 }}>
+                  <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} tickLine={false} axisLine={false} />
+                  <Tooltip
+                     contentStyle={{
+                            backgroundColor: "hsl(var(--background))",
+                            borderColor: "hsl(var(--border))",
+                            borderRadius: "0.5rem"
+                        }}
+                  />
+                  <Bar dataKey="sold" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
         </CardContent>
       </Card>
     </div>
   );
-}
-
-
-function StatCard({ title, mainStat, subStat, data, accentColor }: { title: string, mainStat: string, subStat: string, data: {value: number}[], accentColor?: string }) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardDescription>{title}</CardDescription>
-        <CardTitle className="text-3xl font-bold">{mainStat}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="h-[40px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data} barCategoryGap={1}>
-                    {data.map((entry, index) => (
-                        <Bar key={`cell-${index}`} dataKey="value" fill={entry.value > 0 ? '#cccccc' : (accentColor || 'hsl(var(--primary))')} />
-                    ))}
-                </BarChart>
-            </ResponsiveContainer>
-        </div>
-        <p className="text-sm text-muted-foreground text-right" style={{ color: accentColor }}>{subStat}</p>
-      </CardContent>
-    </Card>
-  )
 }
