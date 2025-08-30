@@ -1,3 +1,6 @@
+
+'use client';
+
 import {
   Table,
   TableBody,
@@ -8,7 +11,7 @@ import {
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { PlusCircle, File } from "lucide-react"
+import { PlusCircle, File, MoreHorizontal } from "lucide-react"
 import Link from "next/link"
 import {
   Tabs,
@@ -16,15 +19,24 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { useRouter } from "next/navigation";
+
 
 const customers = [
-  { id: 'CNF001', partyName: 'Global Logistics', type: 'C&F', contactPerson: 'Anjali Sharma', mobile: '9876543210', assignedTo: 'None' },
-  { id: 'SS001', partyName: 'National Distributors', type: 'Super Stockist', contactPerson: 'Rohan Verma', mobile: '8765432109', assignedTo: 'Global Logistics' },
-  { id: 'DIST001', partyName: 'City Wholesalers', type: 'Distributor', contactPerson: 'Priya Singh', mobile: '7654321098', assignedTo: 'National Distributors' },
-  { id: 'RET001', partyName: 'Corner Store', type: 'Retailer', contactPerson: 'Amit Patel', mobile: '6543210987', assignedTo: 'City Wholesalers' },
-  { id: 'RET002', partyName: 'Daily Needs', type: 'Retailer', contactPerson: 'Sneha Reddy', mobile: '5432109876', assignedTo: 'City Wholesalers' },
-  { id: 'SS002', partyName: 'Statewide Supplies', type: 'Super Stockist', contactPerson: 'Vikram Mehta', mobile: '4321098765', assignedTo: 'None' },
-  { id: 'DIST002', partyName: 'Regional Traders', type: 'Distributor', contactPerson: 'Meera Desai', mobile: '3210987654', assignedTo: 'Statewide Supplies' },
+  { id: 'CNF001', partyName: 'Global Logistics', type: 'C&F', contactPerson: 'Anjali Sharma', mobile: '9876543210', assignedTo: 'None', status: 'Active' },
+  { id: 'SS001', partyName: 'National Distributors', type: 'Super Stockist', contactPerson: 'Rohan Verma', mobile: '8765432109', assignedTo: 'Global Logistics', status: 'Active' },
+  { id: 'DIST001', partyName: 'City Wholesalers', type: 'Distributor', contactPerson: 'Priya Singh', mobile: '7654321098', assignedTo: 'National Distributors', status: 'Active' },
+  { id: 'RET001', partyName: 'Corner Store', type: 'Retailer', contactPerson: 'Amit Patel', mobile: '6543210987', assignedTo: 'City Wholesalers', status: 'Active' },
+  { id: 'RET002', partyName: 'Daily Needs', type: 'Retailer', contactPerson: 'Sneha Reddy', mobile: '5432109876', assignedTo: 'City Wholesalers', status: 'Inactive' },
+  { id: 'SS002', partyName: 'Statewide Supplies', type: 'Super Stockist', contactPerson: 'Vikram Mehta', mobile: '4321098765', assignedTo: 'None', status: 'Active' },
+  { id: 'DIST002', partyName: 'Regional Traders', type: 'Distributor', contactPerson: 'Meera Desai', mobile: '3210987654', assignedTo: 'Statewide Supplies', status: 'Active' },
 ];
 
 const customerTypes = ['C&F', 'Super Stockist', 'Distributor', 'Retailer'];
@@ -71,21 +83,31 @@ export default function CustomersPage() {
   )
 }
 
-function CustomerTable({customers}: {customers: typeof customers}) {
+function CustomerTable({customers}: {customers: (typeof customers[0])[]}) {
+    const router = useRouter();
+
+    const handleRowClick = (customerId: string) => {
+        router.push(`/customers/${customerId}`);
+    };
+    
     return (
          <Table>
             <TableHeader>
                 <TableRow>
-                <TableHead>Party Name</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Contact Person</TableHead>
-                <TableHead>Mobile</TableHead>
-                <TableHead>Assigned To</TableHead>
+                    <TableHead>Party Name</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Contact Person</TableHead>
+                    <TableHead>Mobile</TableHead>
+                    <TableHead>Assigned To</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>
+                        <span className="sr-only">Actions</span>
+                    </TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
                 {customers.map((customer) => (
-                <TableRow key={customer.id}>
+                <TableRow key={customer.id} onClick={() => handleRowClick(customer.id)} className="cursor-pointer">
                     <TableCell className="font-medium">{customer.partyName}</TableCell>
                     <TableCell>
                         <Badge variant="outline">{customer.type}</Badge>
@@ -93,6 +115,24 @@ function CustomerTable({customers}: {customers: typeof customers}) {
                     <TableCell>{customer.contactPerson}</TableCell>
                     <TableCell>{customer.mobile}</TableCell>
                     <TableCell>{customer.assignedTo}</TableCell>
+                    <TableCell>
+                      <Badge variant={customer.status === 'Active' ? 'secondary' : 'destructive'}>{customer.status}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button aria-haspopup="true" size="icon" variant="ghost" onClick={(e) => e.stopPropagation()}>
+                            <MoreHorizontal className="h-4 w-4" />
+                            <span className="sr-only">Toggle menu</span>
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                          <DropdownMenuItem onSelect={() => router.push(`/customers/${customer.id}`)}>Edit</DropdownMenuItem>
+                          <DropdownMenuItem>Deactivate</DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
                 </TableRow>
                 ))}
             </TableBody>
