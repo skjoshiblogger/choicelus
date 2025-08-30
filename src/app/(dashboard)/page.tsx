@@ -149,10 +149,10 @@ export default function DashboardPage() {
                   <CardDescription>Monthly target progress.</CardDescription>
               </div>
               <Button asChild size="sm" className="ml-auto gap-1 invisible">
-                  <Link href="/reports">
+                  <span>
                       View All
                       <ArrowUpRight className="h-4 w-4" />
-                  </Link>
+                  </span>
               </Button>
             </CardHeader>
             <CardContent className="grid gap-6">
