@@ -52,7 +52,7 @@ export function Nav() {
             <SidebarMenuItem key={link.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname.startsWith(link.href) && (link.href === '/' ? pathname === '/' : true) }
+                isActive={pathname === link.href}
                 tooltip={link.label}
               >
                 <Link href={link.href}>

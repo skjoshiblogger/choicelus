@@ -1,4 +1,6 @@
-import { ArrowUpRight, DollarSign, Package, ShoppingCart, Users } from 'lucide-react';
+
+'use client'
+
 import {
   Card,
   CardContent,
@@ -14,172 +16,170 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
-import { Progress } from '@/components/ui/progress';
-import { Button } from '@/components/ui/button';
-import Link from 'next/link';
+import { BarChart, AreaChart, ResponsiveContainer, XAxis, YAxis, Tooltip, Bar, Area, Cell } from 'recharts';
+
+const winLossData = [
+  { value: 10 }, { value: -5 }, { value: 15 }, { value: 8 }, { value: -3 }, { value: 12 }, { value: -6 }, { value: 18 },
+  { value: 10 }, { value: 5 }, { value: -15 }, { value: -8 }, { value: 3 }, { value: -12 }, { value: 6 }, { value: -18 },
+];
+
+const purchaseFunnelData = [
+  { name: 'Buy Now', value: 85, percentage: '34%' },
+  { name: 'Company Info', value: 23, percentage: '100%' },
+  { name: 'Billing Info', value: 23, percentage: '87%' },
+  { name: 'Confirm', value: 15, percentage: '100%' },
+  { name: 'Complete', value: 15, percentage: '' },
+];
+
+const hourlyViewsData = Array.from({ length: 120 }, (_, i) => ({
+  name: `Jul ${19 + Math.floor(i / 24)}`,
+  uv: 200 + Math.random() * 600 + (Math.sin(i / 20) * 150),
+}));
+
+const signUpFunnelData = [
+  { name: 'Started Registration', value: 406, percentage: '85%' },
+  { name: 'Added Info', value: 215, percentage: '80%' },
+  { name: 'Completed Registration', value: 122, percentage: '' },
+];
+
+const uxProjectsData = {
+  Backlog: ['Dashboard Teleportation Feature', 'PIP-boy Integration', 'iOS 16 App', 'Time Travel'],
+  'In Progress': ['Lottery Predictor', '4K Guage Set', 'Netflix Connector', 'Guitar Flame Thrower'],
+  Delivered: ['AR UI', 'Biometric Monitoring', 'Robotic Lawnmower'],
+  'UX QA': ['Klipfolio Neuro', 'Danger button', 'Mach 3 speed', 'Avatar sync'],
+  Finished: ['Remote controller', 'Notebook connector', 'icoffee connector'],
+};
+
 
 export default function DashboardPage() {
   return (
-    <div className="flex flex-col gap-8">
-      <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Link href="/reports">
-          <Card className="hover:bg-muted/50 cursor-pointer transition-colors">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
-              <DollarSign className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">₹45,231.89</div>
-              <p className="text-xs text-muted-foreground">+20.1% from last month</p>
-            </CardContent>
-          </Card>
-        </Link>
-        <Link href="/reports">
-          <Card className="hover:bg-muted/50 cursor-pointer transition-colors">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Sales</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">+2350</div>
-              <p className="text-xs text-muted-foreground">+180.1% from last month</p>
-            </CardContent>
-          </Card>
-        </Link>
-        <Link href="/reports">
-          <Card className="hover:bg-muted/50 cursor-pointer transition-colors">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Orders</CardTitle>
-              <ShoppingCart className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">+12,234</div>
-              <p className="text-xs text-muted-foreground">+19% from last month</p>
-            </CardContent>
-          </Card>
-        </Link>
-        <Link href="/reports">
-          <Card className="hover:bg-muted/50 cursor-pointer transition-colors">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Products in Stock</CardTitle>
-              <Package className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">573</div>
-              <p className="text-xs text-muted-foreground">201 since last hour</p>
-            </CardContent>
-          </Card>
-        </Link>
+    <div className="flex flex-col gap-8 p-4 md:p-8">
+      <div className="flex justify-between items-center">
+        <h1 className="text-3xl font-bold tracking-tight">UX Operations</h1>
+        <div className="text-lg font-semibold">Klipfolio</div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="lg:col-span-4">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <StatCard title="Customers Won Yesterday" mainStat="5.6%" subStat="74.6% of plan" data={winLossData} />
+        <StatCard title="Customers Lost Yesterday" mainStat=".05%" subStat="125% of plan" data={winLossData} accentColor="hsl(var(--destructive))" />
+        <StatCard title="Users Active Two Days in a Row" mainStat="62.4%" subStat="118% of plan" data={winLossData} />
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <Card>
           <CardHeader>
-            <CardTitle>Recent Orders</CardTitle>
-            <CardDescription>You have 10 new orders.</CardDescription>
+            <CardTitle>Purchase Funnel (Today)</CardTitle>
+            <CardDescription className="text-3xl font-bold pt-2">22.94%</CardDescription>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Customer</TableHead>
-                  <TableHead className="hidden sm:table-cell">Status</TableHead>
-                  <TableHead className="hidden md:table-cell">Date</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow>
-                  <TableCell>
-                    <div className="font-medium">Liam Johnson</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
-                      liam@example.com
-                    </div>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    <Badge className="text-xs" variant="destructive">
-                      Pending
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">2023-06-23</TableCell>
-                  <TableCell className="text-right">₹250.00</TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>
-                    <div className="font-medium">Olivia Smith</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
-                      olivia@example.com
-                    </div>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    <Badge className="text-xs" variant="secondary">
-                      Delivered
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">2023-06-24</TableCell>
-                  <TableCell className="text-right">₹150.00</TableCell>
-                </TableRow>
-                 <TableRow>
-                  <TableCell>
-                    <div className="font-medium">Noah Williams</div>
-                    <div className="hidden text-sm text-muted-foreground md:inline">
-                      noah@example.com
-                    </div>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    <Badge className="text-xs" variant="outline">
-                      Dispatched
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">2023-06-25</TableCell>
-                  <TableCell className="text-right">₹350.00</TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
+            <div className="h-[150px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={purchaseFunnelData} margin={{ top: 20, right: 0, left: 0, bottom: 0 }}>
+                  <Bar dataKey="value" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="flex justify-around text-xs text-muted-foreground mt-2">
+              {purchaseFunnelData.map((d, i) => (
+                <div key={d.name} className="flex items-center gap-1">
+                  <span>{d.name}</span>
+                  <span className="font-bold text-foreground">{d.percentage}</span>
+                  {i < purchaseFunnelData.length - 2 && <span>&rarr;</span>}
+                </div>
+              ))}
+            </div>
           </CardContent>
         </Card>
-
-        <Link href="/reports" className="lg:col-span-3">
-          <Card className="hover:bg-muted/50 cursor-pointer transition-colors h-full">
-            <CardHeader className="flex flex-row items-center">
-              <div className="grid gap-2">
-                  <CardTitle>Sales Target</CardTitle>
-                  <CardDescription>Monthly target progress.</CardDescription>
-              </div>
-              <Button asChild size="sm" className="ml-auto gap-1 invisible">
-                  <span>
-                      View All
-                      <ArrowUpRight className="h-4 w-4" />
-                  </span>
-              </Button>
-            </CardHeader>
-            <CardContent className="grid gap-6">
-              <div className="flex items-center gap-4">
-                <p className="text-sm font-medium min-w-24">Area 1 (ASM)</p>
-                <Progress value={78} className="h-3" />
-                <p className="text-sm text-muted-foreground">78%</p>
-              </div>
-              <div className="flex items-center gap-4">
-                <p className="text-sm font-medium min-w-24">SO - North</p>
-                <Progress value={92} className="h-3" />
-                 <p className="text-sm text-muted-foreground">92%</p>
-              </div>
-              <div className="flex items-center gap-4">
-                <p className="text-sm font-medium min-w-24">Salesman John</p>
-                <Progress value={45} className="h-3" />
-                 <p className="text-sm text-muted-foreground">45%</p>
-              </div>
-              <div className="flex items-center gap-4">
-                <p className="text-sm font-medium min-w-24">Salesman Doe</p>
-                <Progress value={100} className="h-3" />
-                 <p className="text-sm text-muted-foreground">100%</p>
-              </div>
-            </CardContent>
-          </Card>
-        </Link>
+        <Card>
+          <CardHeader>
+            <CardTitle>Hourly Dashboard Views (Past 5 Days)</CardTitle>
+          </CardHeader>
+          <CardContent className="h-[200px]">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={hourlyViewsData} margin={{ top: 5, right: 20, left: -20, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="colorUv" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.4}/>
+                    <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
+                  </linearGradient>
+                </defs>
+                <XAxis dataKey="name" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} interval={23} />
+                <YAxis tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
+                <Tooltip contentStyle={{ fontSize: '12px', borderRadius: '0.5rem' }} />
+                <Area type="monotone" dataKey="uv" stroke="hsl(var(--primary))" fillOpacity={1} fill="url(#colorUv)" strokeWidth={2} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Sign Up Funnel (Today)</CardTitle>
+            <CardDescription className="text-3xl font-bold pt-2">60.16%</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[150px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={signUpFunnelData} margin={{ top: 20, right: 0, left: 0, bottom: 0 }}>
+                  <Bar dataKey="value" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+             <div className="flex justify-around text-xs text-muted-foreground mt-2">
+              {signUpFunnelData.map((d, i) => (
+                <div key={d.name} className="flex items-center gap-1">
+                  <span>{d.name}</span>
+                  <span className="font-bold text-foreground">{d.percentage}</span>
+                   {i < signUpFunnelData.length - 2 && <span>&rarr;</span>}
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>UX Projects</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+            {Object.entries(uxProjectsData).map(([status, tasks]) => (
+              <div key={status}>
+                <h3 className="font-semibold text-sm mb-2">{status}</h3>
+                <div className="flex flex-col gap-2">
+                  {tasks.map((task) => (
+                    <div key={task} className="text-sm p-2 bg-muted/50 rounded-md">{task}</div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
+}
+
+
+function StatCard({ title, mainStat, subStat, data, accentColor }: { title: string, mainStat: string, subStat: string, data: {value: number}[], accentColor?: string }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardDescription>{title}</CardDescription>
+        <CardTitle className="text-3xl font-bold">{mainStat}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="h-[40px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={data} barCategoryGap={1}>
+                    {data.map((entry, index) => (
+                        <Bar key={`cell-${index}`} dataKey="value" fill={entry.value > 0 ? '#cccccc' : (accentColor || 'hsl(var(--primary))')} />
+                    ))}
+                </BarChart>
+            </ResponsiveContainer>
+        </div>
+        <p className="text-sm text-muted-foreground text-right" style={{ color: accentColor }}>{subStat}</p>
+      </CardContent>
+    </Card>
+  )
 }

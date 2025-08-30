@@ -15,7 +15,7 @@ import Link from 'next/link';
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b bg-background px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b bg-background/80 backdrop-blur-sm px-4 sm:px-6 lg:px-8">
         <SidebarTrigger className="md:hidden" />
         <div className="md:hidden"></div>
         <div className="flex w-full items-center gap-4 md:ml-auto md:w-auto">
@@ -24,7 +24,7 @@ export function Header() {
               <Input
                 type="search"
                 placeholder="Search..."
-                className="pl-8 sm:w-[300px] md:w-[200px] lg:w-[300px] bg-muted"
+                className="pl-8 sm:w-[300px] md:w-[200px] lg:w-[300px] bg-card"
               />
             </form>
             <Button variant="ghost" size="icon" className="rounded-full">
