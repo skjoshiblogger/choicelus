@@ -1,97 +1,86 @@
-import { ProductCard } from '@/components/products/product-card';
+
 import { Button } from '@/components/ui/button';
-import { File, ListFilter, PlusCircle } from 'lucide-react';
+import { File, PlusCircle } from 'lucide-react';
 import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import { Badge } from "@/components/ui/badge"
 
 const products = [
   {
     name: 'Aromatic Bliss Coffee Beans',
-    description: 'Rich, full-bodied coffee beans with notes of chocolate and caramel.',
-    image: 'https://picsum.photos/400/300?random=1',
-    variants: ['250gm', '500gm', '1kg'],
-    price: 15.99,
-    status: 'Active',
-    aiHint: 'coffee beans'
+    packing: '40 pcs in a cartoon',
+    variants: [
+      { name: '250gm', mrp: 15.99 },
+      { name: '500gm', mrp: 28.99 },
+      { name: '1kg', mrp: 54.99 }
+    ],
   },
   {
     name: 'Sunrise Citrus Tea',
-    description: 'A refreshing blend of green tea with orange and lemon peel.',
-    image: 'https://picsum.photos/400/300?random=2',
-    variants: ['50 bags', '100 bags'],
-    price: 8.49,
-    status: 'Active',
-    aiHint: 'tea box'
+    packing: '100 pcs in a cartoon',
+    variants: [
+      { name: '50 bags', mrp: 8.49 },
+      { name: '100 bags', mrp: 15.49 }
+    ],
   },
   {
     name: 'Organic Honey',
-    description: 'Pure, unfiltered organic honey from wild blossoms.',
-    image: 'https://picsum.photos/400/300?random=3',
-    variants: ['250gm', '500gm'],
-    price: 12.00,
-    status: 'Upcoming',
-    aiHint: 'honey jar'
+    packing: '50 pcs in a cartoon',
+    variants: [
+        { name: '250gm', mrp: 12.00 },
+        { name: '500gm', mrp: 22.00 }
+    ],
   },
   {
     name: 'Spicy Chili Oil',
-    description: 'Artisanal chili oil infused with Szechuan peppercorns.',
-    image: 'https://picsum.photos/400/300?random=4',
-    variants: ['150ml'],
-    price: 9.99,
-    status: 'Active',
-    aiHint: 'chili oil'
+    packing: '120 pcs in a cartoon',
+    variants: [
+        { name: '150ml', mrp: 9.99 }
+    ],
   },
   {
     name: 'Gourmet Pasta',
-    description: 'Handmade fettuccine pasta, perfect for any sauce.',
-    image: 'https://picsum.photos/400/300?random=5',
-    variants: ['500gm'],
-    price: 6.50,
-    status: 'Discontinued',
-    aiHint: 'pasta package'
+    packing: '30 pcs in a cartoon',
+    variants: [
+        { name: '500gm', mrp: 6.50 }
+    ],
   },
   {
     name: 'Extra Virgin Olive Oil',
-    description: 'Cold-pressed olive oil from Kalamata olives.',
-    image: 'https://picsum.photos/400/300?random=6',
-    variants: ['500ml', '750ml'],
-    price: 18.25,
-    status: 'Active',
-    aiHint: 'olive oil'
+    packing: '20 pcs in a cartoon',
+    variants: [
+        { name: '500ml', mrp: 18.25 },
+        { name: '750ml', mrp: 25.50 }
+    ],
   },
   {
     name: 'Meat Masala',
-    description: 'A special blend of spices for delicious meat dishes.',
-    image: 'https://picsum.photos/400/300?random=7',
-    variants: ['50gm', '100gm', '200gm'],
-    price: 10,
-    status: 'Active',
-    aiHint: 'spice powder'
+    packing: '180 pcs in a cartoon',
+    variants: [
+        { name: '10 mrp - 50 gm', mrp: 10 },
+        { name: '100gm', mrp: 20 }
+    ],
   },
   {
     name: 'Garam Masala',
-    description: 'Aromatic blend of ground spices for authentic Indian cuisine.',
-    image: 'https://picsum.photos/400/300?random=8',
-    variants: ['50gm', '100gm', '200gm'],
-    price: 10,
-    status: 'Active',
-    aiHint: 'spices'
+    packing: '180 pcs in a cartoon',
+    variants: [
+        { name: '10 mrp - 50 gm', mrp: 10 },
+        { name: '100gm', mrp: 20 }
+    ],
   },
   {
     name: 'Shambhar Masala',
-    description: 'Flavorful spice mix for traditional South Indian sambar.',
-    image: 'https://picsum.photos/400/300?random=9',
-    variants: ['100gm'],
-    price: 12,
-    status: 'Active',
-    aiHint: 'spice blend'
+    packing: '150 pcs in a cartoon',
+    variants: [
+        { name: '100gm', mrp: 12 }
+    ],
   },
 ];
 
@@ -101,33 +90,16 @@ export default function ProductsPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold tracking-tight">Product Catalog</h1>
         <div className="flex items-center gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="h-8 gap-1">
-                  <ListFilter className="h-3.5 w-3.5" />
-                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                    Filter
-                  </span>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>Filter by</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuCheckboxItem checked>
-                  Active
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem>
-                  Upcoming
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem>
-                  Discontinued
-                </DropdownMenuCheckboxItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
             <Button size="sm" variant="outline" className="h-8 gap-1">
               <File className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                Export
+                Export to PDF
+              </span>
+            </Button>
+            <Button size="sm" variant="outline" className="h-8 gap-1">
+              <File className="h-3.5 w-3.5" />
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                Export to Excel
               </span>
             </Button>
             <Button size="sm" className="h-8 gap-1">
@@ -138,43 +110,34 @@ export default function ProductsPage() {
             </Button>
         </div>
       </div>
-      <Tabs defaultValue="all">
-          <TabsList className="grid w-full grid-cols-4 sm:w-auto sm:inline-flex">
-            <TabsTrigger value="all">All</TabsTrigger>
-            <TabsTrigger value="active">Active</TabsTrigger>
-            <TabsTrigger value="upcoming">Upcoming</TabsTrigger>
-            <TabsTrigger value="discontinued">Discontinued</TabsTrigger>
-          </TabsList>
-          <TabsContent value="all" className="mt-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {products.map((product) => (
-                      <ProductCard key={product.name} product={product} />
-                  ))}
-              </div>
-          </TabsContent>
-          <TabsContent value="active" className="mt-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {products.filter(p => p.status === 'Active').map((product) => (
-                      <ProductCard key={product.name} product={product} />
-                  ))}
-              </div>
-          </TabsContent>
-           <TabsContent value="upcoming" className="mt-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {products.filter(p => p.status === 'Upcoming').map((product) => (
-                      <ProductCard key={product.name} product={product} />
-                  ))}
-              </div>
-          </TabsContent>
-           <TabsContent value="discontinued" className="mt-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {products.filter(p => p.status === 'Discontinued').map((product) => (
-                      <ProductCard key={product.name} product={product} />
-                  ))}
-              </div>
-          </TabsContent>
-      </Tabs>
-      
+      <div className="border rounded-lg">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Product Name</TableHead>
+              <TableHead>Variants</TableHead>
+              <TableHead>Packing</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {products.map((product) => (
+              <TableRow key={product.name}>
+                <TableCell className="font-medium">{product.name}</TableCell>
+                <TableCell>
+                  <div className="flex flex-wrap gap-2">
+                    {product.variants.map((variant) => (
+                      <Badge key={variant.name} variant="outline">
+                        {variant.name} - ${variant.mrp.toFixed(2)}
+                      </Badge>
+                    ))}
+                  </div>
+                </TableCell>
+                <TableCell>{product.packing}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }
