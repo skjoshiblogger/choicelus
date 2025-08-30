@@ -20,8 +20,11 @@ const products = [
     name: 'Aromatic Bliss Coffee Beans',
     description: 'Rich, full-bodied coffee beans with notes of chocolate and caramel.',
     image: 'https://picsum.photos/400/300?random=1',
-    variants: ['250gm', '500gm', '1kg'],
-    price: 15.99,
+    variants: [
+      { name: '250gm', price: 15.99 },
+      { name: '500gm', price: 28.99 },
+      { name: '1kg', price: 54.99 }
+    ],
     status: 'Active',
     aiHint: 'coffee beans'
   },
@@ -29,8 +32,10 @@ const products = [
     name: 'Sunrise Citrus Tea',
     description: 'A refreshing blend of green tea with orange and lemon peel.',
     image: 'https://picsum.photos/400/300?random=2',
-    variants: ['50 bags', '100 bags'],
-    price: 8.49,
+    variants: [
+      { name: '50 bags', price: 8.49 },
+      { name: '100 bags', price: 15.49 }
+    ],
     status: 'Active',
     aiHint: 'tea box'
   },
@@ -38,8 +43,10 @@ const products = [
     name: 'Organic Honey',
     description: 'Pure, unfiltered organic honey from wild blossoms.',
     image: 'https://picsum.photos/400/300?random=3',
-    variants: ['250gm', '500gm'],
-    price: 12.00,
+    variants: [
+        { name: '250gm', price: 12.00 },
+        { name: '500gm', price: 22.00 }
+    ],
     status: 'Upcoming',
     aiHint: 'honey jar'
   },
@@ -47,8 +54,9 @@ const products = [
     name: 'Spicy Chili Oil',
     description: 'Artisanal chili oil infused with Szechuan peppercorns.',
     image: 'https://picsum.photos/400/300?random=4',
-    variants: ['150ml'],
-    price: 9.99,
+    variants: [
+        { name: '150ml', price: 9.99 }
+    ],
     status: 'Active',
     aiHint: 'chili oil'
   },
@@ -56,8 +64,9 @@ const products = [
     name: 'Gourmet Pasta',
     description: 'Handmade fettuccine pasta, perfect for any sauce.',
     image: 'https://picsum.photos/400/300?random=5',
-    variants: ['500gm'],
-    price: 6.50,
+    variants: [
+        { name: '500gm', price: 6.50 }
+    ],
     status: 'Discontinued',
     aiHint: 'pasta package'
   },
@@ -65,8 +74,10 @@ const products = [
     name: 'Extra Virgin Olive Oil',
     description: 'Cold-pressed olive oil from Kalamata olives.',
     image: 'https://picsum.photos/400/300?random=6',
-    variants: ['500ml', '750ml'],
-    price: 18.25,
+    variants: [
+        { name: '500ml', price: 18.25 },
+        { name: '750ml', price: 25.50 }
+    ],
     status: 'Active',
     aiHint: 'olive oil'
   },
@@ -74,8 +85,10 @@ const products = [
     name: 'Meat Masala',
     description: 'A special blend of spices for delicious meat dishes.',
     image: 'https://picsum.photos/400/300?random=7',
-    variants: ['10 mrp - 50 gm', '100gm'],
-    price: 10,
+    variants: [
+        { name: '10 mrp - 50 gm', price: 10 },
+        { name: '100gm', price: 20 }
+    ],
     status: 'Active',
     aiHint: 'spice powder'
   },
@@ -83,8 +96,10 @@ const products = [
     name: 'Garam Masala',
     description: 'Aromatic blend of ground spices for authentic Indian cuisine.',
     image: 'https://picsum.photos/400/300?random=8',
-    variants: ['10 mrp - 50 gm', '100gm'],
-    price: 10,
+    variants: [
+        { name: '10 mrp - 50 gm', price: 10 },
+        { name: '100gm', price: 20 }
+    ],
     status: 'Active',
     aiHint: 'spices'
   },
@@ -92,8 +107,9 @@ const products = [
     name: 'Shambhar Masala',
     description: 'Flavorful spice mix for traditional South Indian sambar.',
     image: 'https://picsum.photos/400/300?random=9',
-    variants: ['100gm'],
-    price: 12,
+    variants: [
+        { name: '100gm', price: 12 }
+    ],
     status: 'Active',
     aiHint: 'spice blend'
   },
@@ -108,19 +124,19 @@ export default function NewOrderPage() {
   const [total, setTotal] = useState(0);
   const TAX_RATE = 0.05;
 
-  const handleQuantityChange = (productName: string, variant: string, quantity: string) => {
+  const handleQuantityChange = (productName: string, variantName: string, quantity: string) => {
     const numQuantity = parseInt(quantity, 10) || 0;
     setQuantities(prev => ({
       ...prev,
-      [`${productName}-${variant}`]: numQuantity
+      [`${productName}-${variantName}`]: numQuantity
     }));
   };
 
   useEffect(() => {
     const newSubtotal = activeProducts.reduce((acc, product) => {
       return acc + product.variants.reduce((variantAcc, variant) => {
-        const quantity = quantities[`${product.name}-${variant}`] || 0;
-        return variantAcc + (quantity * product.price);
+        const quantity = quantities[`${product.name}-${variant.name}`] || 0;
+        return variantAcc + (quantity * variant.price);
       }, 0);
     }, 0);
 
@@ -148,29 +164,27 @@ export default function NewOrderPage() {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead className="w-[30%] hidden md:table-cell">Product</TableHead>
-                                    <TableHead className="hidden md:table-cell">Price</TableHead>
-                                    <TableHead className="w-full md:w-[50%]">Product & Variants</TableHead>
+                                    <TableHead className="w-full md:w-[70%]">Variants</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {activeProducts.map(product => (
                                     <TableRow key={product.name} className="align-top">
                                         <TableCell className="font-medium hidden md:table-cell">{product.name}</TableCell>
-                                        <TableCell className="hidden md:table-cell">${product.price.toFixed(2)}</TableCell>
                                         <TableCell>
-                                            <div className="md:hidden font-medium mb-2">{product.name} - ${product.price.toFixed(2)}</div>
+                                            <div className="md:hidden font-medium mb-2">{product.name}</div>
                                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
                                                 {product.variants.map(variant => (
-                                                    <div key={variant} className="flex flex-col gap-1">
-                                                        <Label htmlFor={`${product.name}-${variant}`} className="text-sm whitespace-nowrap">{variant}</Label>
+                                                    <div key={variant.name} className="flex flex-col gap-1">
+                                                        <Label htmlFor={`${product.name}-${variant.name}`} className="text-sm whitespace-nowrap">{variant.name}</Label>
                                                         <Input
-                                                          id={`${product.name}-${variant}`}
+                                                          id={`${product.name}-${variant.name}`}
                                                           type="number"
                                                           placeholder="0"
                                                           className="w-full h-8"
                                                           min="0"
-                                                          value={quantities[`${product.name}-${variant}`] || ''}
-                                                          onChange={(e) => handleQuantityChange(product.name, variant, e.target.value)}
+                                                          value={quantities[`${product.name}-${variant.name}`] || ''}
+                                                          onChange={(e) => handleQuantityChange(product.name, variant.name, e.target.value)}
                                                         />
                                                     </div>
                                                 ))}
