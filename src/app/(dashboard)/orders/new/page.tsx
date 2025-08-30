@@ -1,3 +1,6 @@
+
+'use client';
+
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -10,6 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { useState, useEffect } from "react";
 
 const products = [
   {
@@ -98,6 +102,36 @@ const products = [
 
 export default function NewOrderPage() {
   const activeProducts = products.filter(p => p.status === 'Active');
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [subtotal, setSubtotal] = useState(0);
+  const [tax, setTax] = useState(0);
+  const [total, setTotal] = useState(0);
+  const TAX_RATE = 0.05;
+
+  const handleQuantityChange = (productName: string, variant: string, quantity: string) => {
+    const numQuantity = parseInt(quantity, 10) || 0;
+    setQuantities(prev => ({
+      ...prev,
+      [`${productName}-${variant}`]: numQuantity
+    }));
+  };
+
+  useEffect(() => {
+    const newSubtotal = activeProducts.reduce((acc, product) => {
+      return acc + product.variants.reduce((variantAcc, variant) => {
+        const quantity = quantities[`${product.name}-${variant}`] || 0;
+        return variantAcc + (quantity * product.price);
+      }, 0);
+    }, 0);
+
+    const newTax = newSubtotal * TAX_RATE;
+    const newTotal = newSubtotal + newTax;
+
+    setSubtotal(newSubtotal);
+    setTax(newTax);
+    setTotal(newTotal);
+  }, [quantities, activeProducts]);
+
 
   return (
     <div className="flex flex-col gap-4">
@@ -134,6 +168,9 @@ export default function NewOrderPage() {
                                                           type="number"
                                                           placeholder="0"
                                                           className="w-full h-8"
+                                                          min="0"
+                                                          value={quantities[`${product.name}-${variant}`] || ''}
+                                                          onChange={(e) => handleQuantityChange(product.name, variant, e.target.value)}
                                                         />
                                                     </div>
                                                 ))}
@@ -165,15 +202,15 @@ export default function NewOrderPage() {
                     <CardContent className="space-y-2">
                         <div className="flex justify-between">
                             <span>Subtotal</span>
-                            <span>$0.00</span>
+                            <span>${subtotal.toFixed(2)}</span>
                         </div>
                          <div className="flex justify-between">
                             <span>Tax (5%)</span>
-                            <span>$0.00</span>
+                            <span>${tax.toFixed(2)}</span>
                         </div>
                          <div className="flex justify-between font-bold text-lg">
                             <span>Total</span>
-                            <span>$0.00</span>
+                            <span>${total.toFixed(2)}</span>
                         </div>
                         <Button className="w-full mt-4">Place Order</Button>
                     </CardContent>
