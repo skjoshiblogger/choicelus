@@ -70,7 +70,7 @@ const products = [
     name: 'Meat Masala',
     description: 'A special blend of spices for delicious meat dishes.',
     image: 'https://picsum.photos/400/300?random=7',
-    variants: ['50gm', '100gm', '200gm'],
+    variants: ['10 mrp - 50 gm', '100gm'],
     price: 10,
     status: 'Active',
     aiHint: 'spice powder'
@@ -79,7 +79,7 @@ const products = [
     name: 'Garam Masala',
     description: 'Aromatic blend of ground spices for authentic Indian cuisine.',
     image: 'https://picsum.photos/400/300?random=8',
-    variants: ['50gm', '100gm', '200gm'],
+    variants: ['10 mrp - 50 gm', '100gm'],
     price: 10,
     status: 'Active',
     aiHint: 'spices'
@@ -113,23 +113,33 @@ export default function NewOrderPage() {
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead className="w-[40%]">Product</TableHead>
-                                    <TableHead>Variant</TableHead>
+                                    <TableHead className="w-[30%]">Product</TableHead>
                                     <TableHead>Price</TableHead>
-                                    <TableHead className="w-28">Quantity</TableHead>
+                                    <TableHead className="w-[50%]">Variants</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {activeProducts.map(product => product.variants.map(variant => (
-                                    <TableRow key={`${product.name}-${variant}`}>
-                                        <TableCell>{product.name}</TableCell>
-                                        <TableCell>{variant}</TableCell>
+                                {activeProducts.map(product => (
+                                    <TableRow key={product.name} className="align-top">
+                                        <TableCell className="font-medium">{product.name}</TableCell>
                                         <TableCell>${product.price.toFixed(2)}</TableCell>
                                         <TableCell>
-                                            <Input type="number" placeholder="0" className="w-24" />
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2">
+                                                {product.variants.map(variant => (
+                                                    <div key={variant} className="flex items-center gap-2">
+                                                        <Label htmlFor={`${product.name}-${variant}`} className="text-sm whitespace-nowrap">{variant}</Label>
+                                                        <Input
+                                                          id={`${product.name}-${variant}`}
+                                                          type="number"
+                                                          placeholder="0"
+                                                          className="w-20 h-8"
+                                                        />
+                                                    </div>
+                                                ))}
+                                            </div>
                                         </TableCell>
                                     </TableRow>
-                                )))}
+                                ))}
                             </TableBody>
                         </Table>
                     </CardContent>
