@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { useState } from "react"
-import { useRouter } from 'next/navigation'
+import { useRouter, useParams } from 'next/navigation'
 
 // Mock data - in a real app, you'd fetch this based on the ID
 const customers = [
@@ -30,9 +30,11 @@ const allCustomers = [
     { id: 'DIST002', name: 'Regional Traders', type: 'Distributor' },
 ];
 
-export default function EditCustomerPage({ params }: { params: { id: string } }) {
+export default function EditCustomerPage() {
   const router = useRouter();
-  const customer = customers.find(c => c.id === params.id);
+  const params = useParams();
+  const { id } = params;
+  const customer = customers.find(c => c.id === id);
   
   const [customerType, setCustomerType] = useState(customer?.type || '');
   const [isActive, setIsActive] = useState(customer?.status === 'Active');
@@ -55,7 +57,7 @@ export default function EditCustomerPage({ params }: { params: { id: string } })
   
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form submitted for customer:", params.id);
+    console.log("Form submitted for customer:", id);
     router.push('/customers');
   };
 

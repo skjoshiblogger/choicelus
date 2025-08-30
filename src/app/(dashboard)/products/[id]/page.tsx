@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { useRouter } from 'next/navigation'
+import { useRouter, useParams } from 'next/navigation'
 import { useState } from "react";
 import { PlusCircle, Trash2 } from "lucide-react";
 
@@ -33,9 +33,11 @@ const products = [
 ];
 
 
-export default function EditProductPage({ params }: { params: { id: string } }) {
+export default function EditProductPage() {
     const router = useRouter();
-    const product = products.find(p => p.id === params.id) ?? products.find(p => p.id === 'prod001')!; // Fallback for demo
+    const params = useParams();
+    const { id } = params;
+    const product = products.find(p => p.id === id) ?? products.find(p => p.id === 'prod001')!; // Fallback for demo
     
     const [variants, setVariants] = useState(product.variants);
 
@@ -56,7 +58,7 @@ export default function EditProductPage({ params }: { params: { id: string } }) 
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        console.log("Form submitted for product:", params.id);
+        console.log("Form submitted for product:", id);
         router.push('/products');
     };
 
