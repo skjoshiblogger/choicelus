@@ -10,16 +10,95 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { PlusCircle, Trash2 } from "lucide-react"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+
+const products = [
+  {
+    name: 'Aromatic Bliss Coffee Beans',
+    description: 'Rich, full-bodied coffee beans with notes of chocolate and caramel.',
+    image: 'https://picsum.photos/400/300?random=1',
+    variants: ['250gm', '500gm', '1kg'],
+    price: 15.99,
+    status: 'Active',
+    aiHint: 'coffee beans'
+  },
+  {
+    name: 'Sunrise Citrus Tea',
+    description: 'A refreshing blend of green tea with orange and lemon peel.',
+    image: 'https://picsum.photos/400/300?random=2',
+    variants: ['50 bags', '100 bags'],
+    price: 8.49,
+    status: 'Active',
+    aiHint: 'tea box'
+  },
+  {
+    name: 'Organic Honey',
+    description: 'Pure, unfiltered organic honey from wild blossoms.',
+    image: 'https://picsum.photos/400/300?random=3',
+    variants: ['250gm', '500gm'],
+    price: 12.00,
+    status: 'Upcoming',
+    aiHint: 'honey jar'
+  },
+  {
+    name: 'Spicy Chili Oil',
+    description: 'Artisanal chili oil infused with Szechuan peppercorns.',
+    image: 'https://picsum.photos/400/300?random=4',
+    variants: ['150ml'],
+    price: 9.99,
+    status: 'Active',
+    aiHint: 'chili oil'
+  },
+  {
+    name: 'Gourmet Pasta',
+    description: 'Handmade fettuccine pasta, perfect for any sauce.',
+    image: 'https://picsum.photos/400/300?random=5',
+    variants: ['500gm'],
+    price: 6.50,
+    status: 'Discontinued',
+    aiHint: 'pasta package'
+  },
+  {
+    name: 'Extra Virgin Olive Oil',
+    description: 'Cold-pressed olive oil from Kalamata olives.',
+    image: 'https://picsum.photos/400/300?random=6',
+    variants: ['500ml', '750ml'],
+    price: 18.25,
+    status: 'Active',
+    aiHint: 'olive oil'
+  },
+  {
+    name: 'Meat Masala',
+    description: 'A special blend of spices for delicious meat dishes.',
+    image: 'https://picsum.photos/400/300?random=7',
+    variants: ['50gm', '100gm', '200gm'],
+    price: 10,
+    status: 'Active',
+    aiHint: 'spice powder'
+  },
+  {
+    name: 'Garam Masala',
+    description: 'Aromatic blend of ground spices for authentic Indian cuisine.',
+    image: 'https://picsum.photos/400/300?random=8',
+    variants: ['50gm', '100gm', '200gm'],
+    price: 10,
+    status: 'Active',
+    aiHint: 'spices'
+  },
+  {
+    name: 'Shambhar Masala',
+    description: 'Flavorful spice mix for traditional South Indian sambar.',
+    image: 'https://picsum.photos/400/300?random=9',
+    variants: ['100gm'],
+    price: 12,
+    status: 'Active',
+    aiHint: 'spice blend'
+  },
+];
+
 
 export default function NewOrderPage() {
+  const activeProducts = products.filter(p => p.status === 'Active');
+
   return (
     <div className="flex flex-col gap-4">
         <h1 className="text-3xl font-bold tracking-tight">Create New Order</h1>
@@ -27,8 +106,8 @@ export default function NewOrderPage() {
             <div className="lg:col-span-2">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Order Items</CardTitle>
-                        <CardDescription>Add products to the order.</CardDescription>
+                        <CardTitle>Products</CardTitle>
+                        <CardDescription>Enter quantities for the products you want to order.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <Table>
@@ -36,64 +115,23 @@ export default function NewOrderPage() {
                                 <TableRow>
                                     <TableHead className="w-[40%]">Product</TableHead>
                                     <TableHead>Variant</TableHead>
-                                    <TableHead>Quantity</TableHead>
                                     <TableHead>Price</TableHead>
-                                    <TableHead></TableHead>
+                                    <TableHead className="w-28">Quantity</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                <TableRow>
-                                    <TableCell>Aromatic Bliss Coffee Beans</TableCell>
-                                    <TableCell>
-                                        <Select>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Select variant" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="250gm">250gm</SelectItem>
-                                                <SelectItem value="500gm">500gm</SelectItem>
-                                                <SelectItem value="1kg">1kg</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                    </TableCell>
-                                    <TableCell>
-                                        <Input type="number" defaultValue="2" className="w-20" />
-                                    </TableCell>
-                                    <TableCell>$15.99</TableCell>
-                                    <TableCell>
-                                        <Button variant="ghost" size="icon">
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                    </TableCell>
-                                </TableRow>
-                                <TableRow>
-                                    <TableCell>Sunrise Citrus Tea</TableCell>
-                                    <TableCell>
-                                      <Select>
-                                          <SelectTrigger>
-                                              <SelectValue placeholder="Select variant" />
-                                          </SelectTrigger>
-                                          <SelectContent>
-                                              <SelectItem value="50bags">50 bags</SelectItem>
-                                              <SelectItem value="100bags">100 bags</SelectItem>
-                                          </SelectContent>
-                                      </Select>
-                                    </TableCell>
-                                    <TableCell>
-                                        <Input type="number" defaultValue="1" className="w-20" />
-                                    </TableCell>
-                                    <TableCell>$8.49</TableCell>
-                                    <TableCell>
-                                        <Button variant="ghost" size="icon">
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                    </TableCell>
-                                </TableRow>
+                                {activeProducts.map(product => product.variants.map(variant => (
+                                    <TableRow key={`${product.name}-${variant}`}>
+                                        <TableCell>{product.name}</TableCell>
+                                        <TableCell>{variant}</TableCell>
+                                        <TableCell>${product.price.toFixed(2)}</TableCell>
+                                        <TableCell>
+                                            <Input type="number" placeholder="0" className="w-24" />
+                                        </TableCell>
+                                    </TableRow>
+                                )))}
                             </TableBody>
                         </Table>
-                        <Button variant="outline" className="mt-4">
-                            <PlusCircle className="mr-2 h-4 w-4" /> Add Item
-                        </Button>
                     </CardContent>
                 </Card>
             </div>
@@ -116,15 +154,15 @@ export default function NewOrderPage() {
                     <CardContent className="space-y-2">
                         <div className="flex justify-between">
                             <span>Subtotal</span>
-                            <span>$40.47</span>
+                            <span>$0.00</span>
                         </div>
                          <div className="flex justify-between">
                             <span>Tax (5%)</span>
-                            <span>$2.02</span>
+                            <span>$0.00</span>
                         </div>
                          <div className="flex justify-between font-bold text-lg">
                             <span>Total</span>
-                            <span>$42.49</span>
+                            <span>$0.00</span>
                         </div>
                         <Button className="w-full mt-4">Place Order</Button>
                     </CardContent>
