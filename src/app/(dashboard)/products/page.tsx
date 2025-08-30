@@ -66,6 +66,33 @@ const products = [
     status: 'Active',
     aiHint: 'olive oil'
   },
+  {
+    name: 'Meat Masala',
+    description: 'A special blend of spices for delicious meat dishes.',
+    image: 'https://picsum.photos/400/300?random=7',
+    variants: ['50gm', '100gm', '200gm'],
+    price: 10,
+    status: 'Active',
+    aiHint: 'spice powder'
+  },
+  {
+    name: 'Garam Masala',
+    description: 'Aromatic blend of ground spices for authentic Indian cuisine.',
+    image: 'https://picsum.photos/400/300?random=8',
+    variants: ['50gm', '100gm', '200gm'],
+    price: 10,
+    status: 'Active',
+    aiHint: 'spices'
+  },
+  {
+    name: 'Shambhar Masala',
+    description: 'Flavorful spice mix for traditional South Indian sambar.',
+    image: 'https://picsum.photos/400/300?random=9',
+    variants: ['100gm'],
+    price: 12,
+    status: 'Active',
+    aiHint: 'spice blend'
+  },
 ];
 
 export default function ProductsPage() {

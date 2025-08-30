@@ -11,6 +11,13 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { PlusCircle, Trash2 } from "lucide-react"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 export default function NewOrderPage() {
   return (
@@ -37,7 +44,18 @@ export default function NewOrderPage() {
                             <TableBody>
                                 <TableRow>
                                     <TableCell>Aromatic Bliss Coffee Beans</TableCell>
-                                    <TableCell>250gm</TableCell>
+                                    <TableCell>
+                                        <Select>
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Select variant" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="250gm">250gm</SelectItem>
+                                                <SelectItem value="500gm">500gm</SelectItem>
+                                                <SelectItem value="1kg">1kg</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </TableCell>
                                     <TableCell>
                                         <Input type="number" defaultValue="2" className="w-20" />
                                     </TableCell>
@@ -50,7 +68,17 @@ export default function NewOrderPage() {
                                 </TableRow>
                                 <TableRow>
                                     <TableCell>Sunrise Citrus Tea</TableCell>
-                                    <TableCell>50 bags</TableCell>
+                                    <TableCell>
+                                      <Select>
+                                          <SelectTrigger>
+                                              <SelectValue placeholder="Select variant" />
+                                          </SelectTrigger>
+                                          <SelectContent>
+                                              <SelectItem value="50bags">50 bags</SelectItem>
+                                              <SelectItem value="100bags">100 bags</SelectItem>
+                                          </SelectContent>
+                                      </Select>
+                                    </TableCell>
                                     <TableCell>
                                         <Input type="number" defaultValue="1" className="w-20" />
                                     </TableCell>
