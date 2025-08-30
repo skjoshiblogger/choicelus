@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -29,6 +30,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import Link from "next/link"
 
 function DatePickerWithRange({
   className,
@@ -94,71 +96,73 @@ export default function ReportsPage() {
         <div className="flex flex-col gap-4">
             <h1 className="text-3xl font-bold tracking-tight">Reports</h1>
             
-            <Card>
-                <CardHeader>
-                    <CardTitle>Sales Performance</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                    <div className="flex flex-wrap items-center gap-4">
-                        <Select>
-                            <SelectTrigger className="w-[180px]">
-                                <SelectValue placeholder="Filter by ASM" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="asm1">Area 1 (ASM)</SelectItem>
-                                <SelectItem value="asm2">Area 2 (ASM)</SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <Select>
-                            <SelectTrigger className="w-[180px]">
-                                <SelectValue placeholder="Filter by SO" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="so-north">SO - North</SelectItem>
-                                <SelectItem value="so-south">SO - South</SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <Select>
-                            <SelectTrigger className="w-[180px]">
-                                <SelectValue placeholder="Filter by Salesman" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="john">Salesman John</SelectItem>
-                                <SelectItem value="doe">Salesman Doe</SelectItem>
-                                <SelectItem value="jane">Salesman Jane</SelectItem>
-                            </SelectContent>
-                        </Select>
-                        <DatePickerWithRange />
-                         <Button>Apply Filters</Button>
-                    </div>
+            <Link href="/reports">
+              <Card className="hover:bg-muted/50 cursor-pointer transition-colors">
+                  <CardHeader>
+                      <CardTitle>Sales Performance</CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                      <div className="flex flex-wrap items-center gap-4">
+                          <Select>
+                              <SelectTrigger className="w-[180px]">
+                                  <SelectValue placeholder="Filter by ASM" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                  <SelectItem value="asm1">Area 1 (ASM)</SelectItem>
+                                  <SelectItem value="asm2">Area 2 (ASM)</SelectItem>
+                              </SelectContent>
+                          </Select>
+                          <Select>
+                              <SelectTrigger className="w-[180px]">
+                                  <SelectValue placeholder="Filter by SO" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                  <SelectItem value="so-north">SO - North</SelectItem>
+                                  <SelectItem value="so-south">SO - South</SelectItem>
+                              </SelectContent>
+                          </Select>
+                          <Select>
+                              <SelectTrigger className="w-[180px]">
+                                  <SelectValue placeholder="Filter by Salesman" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                  <SelectItem value="john">Salesman John</SelectItem>
+                                  <SelectItem value="doe">Salesman Doe</SelectItem>
+                                  <SelectItem value="jane">Salesman Jane</SelectItem>
+                              </SelectContent>
+                          </Select>
+                          <DatePickerWithRange />
+                           <Button>Apply Filters</Button>
+                      </div>
 
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Name</TableHead>
-                                <TableHead>Role</TableHead>
-                                <TableHead>Area</TableHead>
-                                <TableHead>Sales</TableHead>
-                                <TableHead>Target</TableHead>
-                                <TableHead>Achievement</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {reportData.map(item => (
-                                <TableRow key={item.id}>
-                                    <TableCell>{item.name}</TableCell>
-                                    <TableCell>{item.role}</TableCell>
-                                    <TableCell>{item.area}</TableCell>
-                                    <TableCell>{item.sales}</TableCell>
-                                    <TableCell>{item.target}</TableCell>
-                                    <TableCell>{item.achievement}</TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
+                      <Table>
+                          <TableHeader>
+                              <TableRow>
+                                  <TableHead>Name</TableHead>
+                                  <TableHead>Role</TableHead>
+                                  <TableHead>Area</TableHead>
+                                  <TableHead>Sales</TableHead>
+                                  <TableHead>Target</TableHead>
+                                  <TableHead>Achievement</TableHead>
+                              </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                              {reportData.map(item => (
+                                  <TableRow key={item.id}>
+                                      <TableCell>{item.name}</TableCell>
+                                      <TableCell>{item.role}</TableCell>
+                                      <TableCell>{item.area}</TableCell>
+                                      <TableCell>{item.sales}</TableCell>
+                                      <TableCell>{item.target}</TableCell>
+                                      <TableCell>{item.achievement}</TableCell>
+                                  </TableRow>
+                              ))}
+                          </TableBody>
+                      </Table>
 
-                </CardContent>
-            </Card>
+                  </CardContent>
+              </Card>
+            </Link>
         </div>
     );
 }
