@@ -10,7 +10,8 @@ import {
   Users,
   MessageSquare,
   ClipboardCheck,
-  BarChart3
+  BarChart3,
+  UserSquare,
 } from 'lucide-react';
 import {
   SidebarHeader,
@@ -27,6 +28,7 @@ const links = [
   { href: '/', label: 'Dashboard', icon: Home },
   { href: '/products', label: 'Products', icon: Package },
   { href: '/orders', label: 'Orders', icon: ShoppingCart },
+  { href: '/customers', label: 'Customers', icon: UserSquare },
   { href: '/attendance', label: 'Attendance', icon: ClipboardCheck },
   { href: '/tasks', label: 'Tasks', icon: MessageSquare },
   { href: '/reports', label: 'Reports', icon: BarChart3 },
@@ -50,7 +52,7 @@ export function Nav() {
             <SidebarMenuItem key={link.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === link.href}
+                isActive={pathname.startsWith(link.href) && (link.href === '/' ? pathname === '/' : true) }
                 tooltip={link.label}
               >
                 <Link href={link.href}>
