@@ -83,11 +83,11 @@ function DatePickerWithRange({
 }
 
 const reportData = [
-  { id: 1, name: 'Salesman John', area: 'Area 1 (ASM)', role: 'Salesman', sales: '$12,500', target: '$15,000', achievement: '83.33%' },
-  { id: 2, name: 'Salesman Doe', area: 'Area 1 (ASM)', role: 'Salesman', sales: '$15,000', target: '$15,000', achievement: '100%' },
-  { id: 3, name: 'SO - North', area: 'Area 1 (ASM)', role: 'SO', sales: '$55,000', target: '$60,000', achievement: '91.67%' },
-  { id: 4, name: 'Area 1 (ASM)', area: 'Region A', role: 'ASM', sales: '$250,000', target: '$275,000', achievement: '90.91%' },
-  { id: 5, name: 'Salesman Jane', area: 'Area 2 (ASM)', role: 'Salesman', sales: '$10,200', target: '$14,000', achievement: '72.86%' },
+  { id: 1, name: 'Salesman John', area: 'Area 1 (ASM)', role: 'Salesman', sales: '₹12,500', target: '₹15,000', achievement: '83.33%' },
+  { id: 2, name: 'Salesman Doe', area: 'Area 1 (ASM)', role: 'Salesman', sales: '₹15,000', target: '₹15,000', achievement: '100%' },
+  { id: 3, name: 'SO - North', area: 'Area 1 (ASM)', role: 'SO', sales: '₹55,000', target: '₹60,000', achievement: '91.67%' },
+  { id: 4, name: 'Area 1 (ASM)', area: 'Region A', role: 'ASM', sales: '₹250,000', target: '₹275,000', achievement: '90.91%' },
+  { id: 5, name: 'Salesman Jane', area: 'Area 2 (ASM)', role: 'Salesman', sales: '₹10,200', target: '₹14,000', achievement: '72.86%' },
 ]
 
 

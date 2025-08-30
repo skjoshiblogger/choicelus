@@ -127,12 +127,12 @@ export default function ProductsPage() {
                   <div className="flex flex-wrap gap-2">
                     {product.variants.map((variant) => (
                       <Badge key={variant.name} variant="outline">
-                        {variant.name} - ${variant.mrp.toFixed(2)}
+                        {variant.name} - ₹{variant.mrp.toFixed(2)}
                       </Badge>
                     ))}
                   </div>
                 </TableCell>
-                <TableCell>{product.packing}</TableCell>
+                <TableCell>{product.packing.split(' ')[0]}</TableCell>
               </TableRow>
             ))}
           </TableBody>

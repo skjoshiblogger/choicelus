@@ -12,11 +12,11 @@ import { PlusCircle, File } from "lucide-react"
 import Link from "next/link"
 
 const orders = [
-  { id: 'ORD001', customer: 'Liam Johnson', email: 'liam@example.com', status: 'Delivered', date: '2023-06-23', amount: '$250.00', variant: 'secondary' },
-  { id: 'ORD002', customer: 'Olivia Smith', email: 'olivia@example.com', status: 'Dispatched', date: '2023-06-24', amount: '$150.00', variant: 'outline' },
-  { id: 'ORD003', customer: 'Noah Williams', email: 'noah@example.com', status: 'Pending', date: '2023-06-25', amount: '$350.00', variant: 'destructive' },
-  { id: 'ORD004', customer: 'Emma Brown', email: 'emma@example.com', status: 'Delivered', date: '2023-06-26', amount: '$450.00', variant: 'secondary' },
-  { id: 'ORD005', customer: 'James Jones', email: 'james@example.com', status: 'Pending', date: '2023-06-27', amount: '$550.00', variant: 'destructive' },
+  { id: 'ORD001', customer: 'Liam Johnson', email: 'liam@example.com', status: 'Delivered', date: '2023-06-23', amount: '₹250.00', variant: 'secondary' },
+  { id: 'ORD002', customer: 'Olivia Smith', email: 'olivia@example.com', status: 'Dispatched', date: '2023-06-24', amount: '₹150.00', variant: 'outline' },
+  { id: 'ORD003', customer: 'Noah Williams', email: 'noah@example.com', status: 'Pending', date: '2023-06-25', amount: '₹350.00', variant: 'destructive' },
+  { id: 'ORD004', customer: 'Emma Brown', email: 'emma@example.com', status: 'Delivered', date: '2023-06-26', amount: '₹450.00', variant: 'secondary' },
+  { id: 'ORD005', customer: 'James Jones', email: 'james@example.com', status: 'Pending', date: '2023-06-27', amount: '₹550.00', variant: 'destructive' },
 ];
 
 export default function OrdersPage() {

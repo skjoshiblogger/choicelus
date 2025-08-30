@@ -216,15 +216,15 @@ export default function NewOrderPage() {
                     <CardContent className="space-y-2">
                         <div className="flex justify-between">
                             <span>Subtotal</span>
-                            <span>${subtotal.toFixed(2)}</span>
+                            <span>₹{subtotal.toFixed(2)}</span>
                         </div>
                          <div className="flex justify-between">
                             <span>Tax (5%)</span>
-                            <span>${tax.toFixed(2)}</span>
+                            <span>₹{tax.toFixed(2)}</span>
                         </div>
                          <div className="flex justify-between font-bold text-lg">
                             <span>Total</span>
-                            <span>${total.toFixed(2)}</span>
+                            <span>₹{total.toFixed(2)}</span>
                         </div>
                         <Button className="w-full mt-4">Place Order</Button>
                     </CardContent>

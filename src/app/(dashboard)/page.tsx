@@ -31,7 +31,7 @@ export default function DashboardPage() {
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">$45,231.89</div>
+              <div className="text-2xl font-bold">₹45,231.89</div>
               <p className="text-xs text-muted-foreground">+20.1% from last month</p>
             </CardContent>
           </Card>
@@ -104,7 +104,7 @@ export default function DashboardPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="hidden md:table-cell">2023-06-23</TableCell>
-                  <TableCell className="text-right">$250.00</TableCell>
+                  <TableCell className="text-right">₹250.00</TableCell>
                 </TableRow>
                 <TableRow>
                   <TableCell>
@@ -119,7 +119,7 @@ export default function DashboardPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="hidden md:table-cell">2023-06-24</TableCell>
-                  <TableCell className="text-right">$150.00</TableCell>
+                  <TableCell className="text-right">₹150.00</TableCell>
                 </TableRow>
                  <TableRow>
                   <TableCell>
@@ -134,7 +134,7 @@ export default function DashboardPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="hidden md:table-cell">2023-06-25</TableCell>
-                  <TableCell className="text-right">$350.00</TableCell>
+                  <TableCell className="text-right">₹350.00</TableCell>
                 </TableRow>
               </TableBody>
             </Table>
