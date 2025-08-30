@@ -79,7 +79,7 @@ const orders = [
 export default function OrderDetailsPage() {
   const router = useRouter();
   const params = useParams();
-  const { id } = params;
+  const id = params.id as string;
 
   const order = orders.find((o) => o.id === id);
 
@@ -92,7 +92,7 @@ export default function OrderDetailsPage() {
   };
 
   const handleEdit = () => {
-    router.push(`/orders/new?edit=${id}`); // Placeholder for edit functionality
+    router.push(`/orders/new?edit=${id}`);
   };
 
   const handleDelete = () => {
@@ -102,7 +102,7 @@ export default function OrderDetailsPage() {
 
   return (
     <div className="flex flex-col gap-4">
-       <div className="flex items-center justify-between">
+       <div className="flex items-center justify-between print:hidden">
           <Button variant="outline" size="icon" onClick={() => router.back()}>
             <ArrowLeft className="h-4 w-4" />
           </Button>
@@ -134,7 +134,7 @@ export default function OrderDetailsPage() {
             </AlertDialog>
           </div>
       </div>
-       <Card className="p-6 @media print:shadow-none @media print:border-none">
+       <Card className="p-6 print:shadow-none print:border-none">
         <CardHeader className="text-center p-0 mb-8">
             <CardTitle className="text-3xl">Packing Slip</CardTitle>
             <CardDescription>Order #{order.id}</CardDescription>
@@ -176,14 +176,25 @@ export default function OrderDetailsPage() {
         </CardContent>
        </Card>
        <style jsx global>{`
-        @media print {
-          body > div > div:first-child, body > div > main > div > div:first-child {
-            display: none;
+          @media print {
+            body {
+              background: none !important;
+            }
+            main {
+              padding: 0 !important;
+            }
+            .group\\/sidebar-wrapper > div:first-child, /* Sidebar */
+            header, /* Header */
+            .print\\:hidden {
+              display: none;
+            }
+            .print\\:shadow-none {
+              box-shadow: none !important;
+            }
+            .print\\:border-none {
+              border: none !important;
+            }
           }
-          main {
-            padding: 0 !important;
-          }
-        }
       `}</style>
     </div>
   );

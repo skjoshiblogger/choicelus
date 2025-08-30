@@ -14,6 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { useState, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 const products = [
   {
@@ -115,8 +116,22 @@ const products = [
   },
 ];
 
+const mockOrders = [
+    { 
+        id: 'ORD001', 
+        items: [
+            { product: 'Aromatic Bliss Coffee Beans', variant: '250gm', quantity: 2, price: 15.99 },
+            { product: 'Sunrise Citrus Tea', variant: '50 bags', quantity: 1, price: 8.49 },
+        ]
+    },
+];
 
 export default function NewOrderPage() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const editOrderId = searchParams.get('edit');
+  const isEditMode = !!editOrderId;
+  
   const activeProducts = products.filter(p => p.status === 'Active');
   const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [subtotal, setSubtotal] = useState(0);
@@ -124,12 +139,34 @@ export default function NewOrderPage() {
   const [total, setTotal] = useState(0);
   const TAX_RATE = 0.05;
 
+  useEffect(() => {
+    if (isEditMode) {
+        const orderToEdit = mockOrders.find(o => o.id === editOrderId);
+        if (orderToEdit) {
+            const initialQuantities = orderToEdit.items.reduce((acc, item) => {
+                acc[`${item.product}-${item.variant}`] = item.quantity;
+                return acc;
+            }, {} as Record<string, number>);
+            setQuantities(initialQuantities);
+        }
+    }
+  }, [isEditMode, editOrderId]);
+
+
   const handleQuantityChange = (productName: string, variantName: string, quantity: string) => {
-    const numQuantity = parseInt(quantity, 10) || 0;
-    setQuantities(prev => ({
-      ...prev,
-      [`${productName}-${variantName}`]: numQuantity
-    }));
+    const numQuantity = parseInt(quantity, 10);
+     if (isNaN(numQuantity) || numQuantity < 0) {
+      setQuantities(prev => {
+        const newQuantities = { ...prev };
+        delete newQuantities[`${productName}-${variantName}`];
+        return newQuantities;
+      });
+    } else {
+      setQuantities(prev => ({
+        ...prev,
+        [`${productName}-${variantName}`]: numQuantity
+      }));
+    }
   };
 
   useEffect(() => {
@@ -149,88 +186,96 @@ export default function NewOrderPage() {
   }, [quantities, activeProducts]);
 
 
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    console.log("Order Submitted", { quantities, total });
+    router.push('/orders');
+  };
+
   return (
     <div className="flex flex-col gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">Create New Order</h1>
-        <div className="grid gap-4 lg:grid-cols-3">
-            <div className="lg:col-span-2">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Products</CardTitle>
-                        <CardDescription>Enter quantities for the products you want to order.</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead className="w-[30%] hidden md:table-cell">Product</TableHead>
-                                    <TableHead className="w-full md:w-[70%]">Variants</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {activeProducts.map(product => (
-                                    <TableRow key={product.name} className="align-top">
-                                        <TableCell className="font-medium hidden md:table-cell">{product.name}</TableCell>
-                                        <TableCell>
-                                            <div className="md:hidden font-medium mb-2">{product.name}</div>
-                                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
-                                                {product.variants.map(variant => (
-                                                    <div key={variant.name} className="flex flex-col gap-1">
-                                                        <Label htmlFor={`${product.name}-${variant.name}`} className="text-sm whitespace-nowrap">{variant.name}</Label>
-                                                        <Input
-                                                          id={`${product.name}-${variant.name}`}
-                                                          type="number"
-                                                          placeholder="0"
-                                                          className="w-full h-8"
-                                                          min="0"
-                                                          value={quantities[`${product.name}-${variant.name}`] || ''}
-                                                          onChange={(e) => handleQuantityChange(product.name, variant.name, e.target.value)}
-                                                        />
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </TableCell>
+        <h1 className="text-3xl font-bold tracking-tight">{isEditMode ? "Edit Order" : "Create New Order"}</h1>
+        <form onSubmit={handleSubmit}>
+            <div className="grid gap-4 lg:grid-cols-3">
+                <div className="lg:col-span-2">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Products</CardTitle>
+                            <CardDescription>Enter quantities for the products you want to order.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead className="w-[30%] hidden md:table-cell">Product</TableHead>
+                                        <TableHead className="w-full md:w-[70%]">Variants</TableHead>
                                     </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </CardContent>
-                </Card>
+                                </TableHeader>
+                                <TableBody>
+                                    {activeProducts.map(product => (
+                                        <TableRow key={product.name} className="align-top">
+                                            <TableCell className="font-medium hidden md:table-cell">{product.name}</TableCell>
+                                            <TableCell>
+                                                <div className="md:hidden font-medium mb-2">{product.name}</div>
+                                                <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
+                                                    {product.variants.map(variant => (
+                                                        <div key={variant.name} className="flex flex-col gap-1">
+                                                            <Label htmlFor={`${product.name}-${variant.name}`} className="text-sm whitespace-nowrap">{variant.name}</Label>
+                                                            <Input
+                                                              id={`${product.name}-${variant.name}`}
+                                                              type="number"
+                                                              placeholder="0"
+                                                              className="w-full h-8"
+                                                              min="0"
+                                                              value={quantities[`${product.name}-${variant.name}`] || ''}
+                                                              onChange={(e) => handleQuantityChange(product.name, variant.name, e.target.value)}
+                                                            />
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </CardContent>
+                    </Card>
+                </div>
+                <div className="space-y-4">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Customer</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div>
+                                <Label htmlFor="distributor">Distributor / Retailer</Label>
+                                <Input id="distributor" placeholder="Search customer..."/>
+                            </div>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Order Summary</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2">
+                            <div className="flex justify-between">
+                                <span>Subtotal</span>
+                                <span>₹{subtotal.toFixed(2)}</span>
+                            </div>
+                             <div className="flex justify-between">
+                                <span>Tax (5%)</span>
+                                <span>₹{tax.toFixed(2)}</span>
+                            </div>
+                             <div className="flex justify-between font-bold text-lg">
+                                <span>Total</span>
+                                <span>₹{total.toFixed(2)}</span>
+                            </div>
+                            <Button type="submit" className="w-full mt-4">{isEditMode ? "Update Order" : "Place Order"}</Button>
+                        </CardContent>
+                    </Card>
+                </div>
             </div>
-            <div className="space-y-4">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Customer</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div>
-                            <Label htmlFor="distributor">Distributor / Retailer</Label>
-                            <Input id="distributor" placeholder="Search customer..."/>
-                        </div>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Order Summary</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2">
-                        <div className="flex justify-between">
-                            <span>Subtotal</span>
-                            <span>₹{subtotal.toFixed(2)}</span>
-                        </div>
-                         <div className="flex justify-between">
-                            <span>Tax (5%)</span>
-                            <span>₹{tax.toFixed(2)}</span>
-                        </div>
-                         <div className="flex justify-between font-bold text-lg">
-                            <span>Total</span>
-                            <span>₹{total.toFixed(2)}</span>
-                        </div>
-                        <Button className="w-full mt-4">Place Order</Button>
-                    </CardContent>
-                </Card>
-            </div>
-        </div>
+        </form>
     </div>
   )
 }
