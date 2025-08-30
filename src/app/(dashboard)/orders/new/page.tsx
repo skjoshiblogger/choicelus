@@ -113,26 +113,27 @@ export default function NewOrderPage() {
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead className="w-[30%]">Product</TableHead>
-                                    <TableHead>Price</TableHead>
-                                    <TableHead className="w-[50%]">Variants</TableHead>
+                                    <TableHead className="w-[30%] hidden md:table-cell">Product</TableHead>
+                                    <TableHead className="hidden md:table-cell">Price</TableHead>
+                                    <TableHead className="w-full md:w-[50%]">Product & Variants</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {activeProducts.map(product => (
                                     <TableRow key={product.name} className="align-top">
-                                        <TableCell className="font-medium">{product.name}</TableCell>
-                                        <TableCell>${product.price.toFixed(2)}</TableCell>
+                                        <TableCell className="font-medium hidden md:table-cell">{product.name}</TableCell>
+                                        <TableCell className="hidden md:table-cell">${product.price.toFixed(2)}</TableCell>
                                         <TableCell>
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-4 gap-y-2">
+                                            <div className="md:hidden font-medium mb-2">{product.name} - ${product.price.toFixed(2)}</div>
+                                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-2">
                                                 {product.variants.map(variant => (
-                                                    <div key={variant} className="flex items-center gap-2">
+                                                    <div key={variant} className="flex flex-col gap-1">
                                                         <Label htmlFor={`${product.name}-${variant}`} className="text-sm whitespace-nowrap">{variant}</Label>
                                                         <Input
                                                           id={`${product.name}-${variant}`}
                                                           type="number"
                                                           placeholder="0"
-                                                          className="w-20 h-8"
+                                                          className="w-full h-8"
                                                         />
                                                     </div>
                                                 ))}
