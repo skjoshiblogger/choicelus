@@ -6,6 +6,7 @@ import { SidebarProvider, Sidebar, SidebarInset, useSidebar } from '@/components
 import { Nav } from '@/components/dashboard/nav';
 import { Header } from '@/components/dashboard/header';
 import { usePathname } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 function AppLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();

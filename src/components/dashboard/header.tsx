@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 const notifications = [
     {
@@ -36,6 +37,7 @@ const notifications = [
 ]
 
 export function Header() {
+  const router = useRouter();
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b bg-background/80 backdrop-blur-sm px-4 sm:px-6 lg:px-8">
         <SidebarTrigger className="md:hidden" />
@@ -82,7 +84,7 @@ export function Header() {
                 <DropdownMenuItem asChild><Link href="/settings">Settings</Link></DropdownMenuItem>
                 <DropdownMenuItem>Support</DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>Logout</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => router.push('/login')}>Logout</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
         </div>

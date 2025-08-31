@@ -1,7 +1,7 @@
 
 "use client"
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
   LogOut,
@@ -40,6 +40,7 @@ const links = [
 
 export function Nav() {
   const pathname = usePathname();
+  const router = useRouter();
 
   return (
     <>
@@ -90,7 +91,7 @@ export function Nav() {
                 <span className="text-sm font-semibold text-sidebar-foreground">MD</span>
               </div>
             </div>
-            <Button variant="ghost" size="icon" className="h-8 w-8">
+            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => router.push('/login')}>
                 <LogOut className="h-4 w-4" />
             </Button>
         </div>
