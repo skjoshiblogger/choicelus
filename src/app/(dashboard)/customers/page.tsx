@@ -27,6 +27,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useRouter } from "next/navigation";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 
 const customers = [
@@ -90,6 +101,11 @@ function CustomerTable({customers}: {customers: (typeof customers[0])[]}) {
         router.push(`/customers/${customerId}`);
     };
     
+    const handleDelete = (customerId: string, customerName: string) => {
+        console.log(`Deactivating customer ${customerId}`);
+        // Add logic to deactivate/delete customer
+    }
+
     return (
          <Table>
             <TableHeader>
@@ -129,7 +145,27 @@ function CustomerTable({customers}: {customers: (typeof customers[0])[]}) {
                         <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
                           <DropdownMenuLabel>Actions</DropdownMenuLabel>
                           <DropdownMenuItem onSelect={() => router.push(`/customers/${customer.id}`)}>Edit</DropdownMenuItem>
-                          <DropdownMenuItem>Deactivate</DropdownMenuItem>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive">
+                                    {customer.status === 'Active' ? 'Deactivate' : 'Delete'}
+                                </DropdownMenuItem>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        This action will {customer.status === 'Active' ? `deactivate ${customer.partyName}. You can reactivate them later.` : `permanently delete ${customer.partyName}. This cannot be undone.`}
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => handleDelete(customer.id, customer.partyName)}>
+                                        {customer.status === 'Active' ? 'Deactivate' : 'Delete'}
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>

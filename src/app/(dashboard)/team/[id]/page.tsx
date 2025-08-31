@@ -8,6 +8,17 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Mail, Phone, CalendarDays, UserCheck, ArrowLeft, Edit, Trash2, Users, Briefcase } from 'lucide-react';
 import Link from 'next/link';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 const allUsers = [
   {
@@ -156,6 +167,11 @@ export default function UserDetailPage() {
     const user = allUsers.find(u => u.id === id);
     const manager = user?.assignedTo ? allUsers.find(u => u.id === user.assignedTo) : null;
     const teamMembers = allUsers.filter(u => u.assignedTo === id);
+    
+    const handleDelete = () => {
+        console.log(`Deleting user ${id}`);
+        router.push('/team');
+    }
 
     if (!user) {
         return <div className="p-4">User not found.</div>
@@ -169,7 +185,23 @@ export default function UserDetailPage() {
                 </Button>
                 <div className="flex gap-2">
                     <Button variant="outline"><Edit className="mr-2 h-4 w-4" /> Edit</Button>
-                    <Button variant="destructive"><Trash2 className="mr-2 h-4 w-4" /> Delete</Button>
+                     <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="destructive"><Trash2 className="mr-2 h-4 w-4" /> Delete</Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete {user.name}'s account and all associated data.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={handleDelete}>Delete Account</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
                 </div>
             </div>
             

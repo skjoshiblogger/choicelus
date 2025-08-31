@@ -47,6 +47,16 @@ import {
 import { useState, useEffect, useMemo } from "react"
 import { useRouter } from 'next/navigation'
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogHeader,
+  AlertDialogTrigger,
+  AlertDialogFooter,
+  AlertDialogTitle as AlertDialogTitleNew,
+  AlertDialogDescription as AlertDialogDescriptionNew,
+} from "@/components/ui/alert-dialog"
 
 const users = [
   {
@@ -241,6 +251,11 @@ export default function TeamPage() {
     setSelectedUser(null)
   }
   
+  const handleDelete = (userId: string) => {
+    console.log('Deleting user:', userId);
+    // Add deletion logic here
+  }
+  
   const allAsms = users.filter(u => u.role === 'ASM');
   const allSos = users.filter(u => u.role === 'SO');
   const allSalesmen = users.filter(u => u.role === 'Salesman');
@@ -328,16 +343,16 @@ export default function TeamPage() {
           </TabsList>
           
           <TabsContent value="all" className="mt-4">
-            <TeamHierarchyView hierarchy={userHierarchy} onEdit={handleEdit} onView={(id) => router.push(`/team/${id}`)} />
+            <TeamHierarchyView hierarchy={userHierarchy} onEdit={handleEdit} onView={(id) => router.push(`/team/${id}`)} onDelete={handleDelete} />
           </TabsContent>
           <TabsContent value="asm" className="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {allAsms.map(user => <UserCard key={user.id} user={user} onEdit={handleEdit} onView={(id) => router.push(`/team/${id}`)} />)}
+            {allAsms.map(user => <UserCard key={user.id} user={user} onEdit={handleEdit} onView={(id) => router.push(`/team/${id}`)} onDelete={handleDelete}/>)}
           </TabsContent>
           <TabsContent value="so" className="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {allSos.map(user => <UserCard key={user.id} user={user} onEdit={handleEdit} onView={(id) => router.push(`/team/${id}`)} />)}
+            {allSos.map(user => <UserCard key={user.id} user={user} onEdit={handleEdit} onView={(id) => router.push(`/team/${id}`)} onDelete={handleDelete}/>)}
           </TabsContent>
           <TabsContent value="salesman" className="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {allSalesmen.map(user => <UserCard key={user.id} user={user} onEdit={handleEdit} onView={(id) => router.push(`/team/${id}`)} />)}
+            {allSalesmen.map(user => <UserCard key={user.id} user={user} onEdit={handleEdit} onView={(id) => router.push(`/team/${id}`)} onDelete={handleDelete}/>)}
           </TabsContent>
         </Tabs>
       </div>
@@ -433,7 +448,7 @@ export default function TeamPage() {
   );
 }
 
-function TeamHierarchyView({ hierarchy, onEdit, onView }: { hierarchy: any[], onEdit: (user: User) => void, onView: (id: string) => void }) {
+function TeamHierarchyView({ hierarchy, onEdit, onView, onDelete }: { hierarchy: any[], onEdit: (user: User) => void, onView: (id: string) => void, onDelete: (userId: string) => void }) {
     if (hierarchy.length === 0) {
         return <div className="text-center text-muted-foreground py-10">No users found for the current search term.</div>
     }
@@ -467,9 +482,25 @@ function TeamHierarchyView({ hierarchy, onEdit, onView }: { hierarchy: any[], on
                                     <DropdownMenuItem onClick={() => onEdit(asm)}>
                                         <Edit className="mr-2 h-4 w-4" /> Edit
                                     </DropdownMenuItem>
-                                    <DropdownMenuItem className="text-destructive">
-                                        <Trash2 className="mr-2 h-4 w-4" /> Delete
-                                    </DropdownMenuItem>
+                                    <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                            <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive">
+                                                <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                            </DropdownMenuItem>
+                                        </AlertDialogTrigger>
+                                        <AlertDialogContent>
+                                            <AlertDialogHeader>
+                                                <AlertDialogTitleNew>Are you absolutely sure?</AlertDialogTitleNew>
+                                                <AlertDialogDescriptionNew>
+                                                    This action cannot be undone. This will permanently delete {asm.name}'s account.
+                                                </AlertDialogDescriptionNew>
+                                            </AlertDialogHeader>
+                                            <AlertDialogFooter>
+                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                <AlertDialogAction onClick={() => onDelete(asm.id)}>Delete</AlertDialogAction>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         </div>
@@ -500,9 +531,25 @@ function TeamHierarchyView({ hierarchy, onEdit, onView }: { hierarchy: any[], on
                                                 <DropdownMenuItem onClick={() => onEdit(so)}>
                                                     <Edit className="mr-2 h-4 w-4" /> Edit
                                                 </DropdownMenuItem>
-                                                <DropdownMenuItem className="text-destructive">
-                                                    <Trash2 className="mr-2 h-4 w-4" /> Delete
-                                                </DropdownMenuItem>
+                                                 <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive">
+                                                            <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                                        </DropdownMenuItem>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                            <AlertDialogTitleNew>Are you absolutely sure?</AlertDialogTitleNew>
+                                                            <AlertDialogDescriptionNew>
+                                                                This action cannot be undone. This will permanently delete {so.name}'s account.
+                                                            </AlertDialogDescriptionNew>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                            <AlertDialogAction onClick={() => onDelete(so.id)}>Delete</AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                      </div>
@@ -529,9 +576,25 @@ function TeamHierarchyView({ hierarchy, onEdit, onView }: { hierarchy: any[], on
                                                         <DropdownMenuItem onClick={() => onEdit(salesman)}>
                                                             <Edit className="mr-2 h-4 w-4" /> Edit
                                                         </DropdownMenuItem>
-                                                        <DropdownMenuItem className="text-destructive">
-                                                            <Trash2 className="mr-2 h-4 w-4" /> Delete
-                                                        </DropdownMenuItem>
+                                                         <AlertDialog>
+                                                            <AlertDialogTrigger asChild>
+                                                                <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive">
+                                                                    <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                                                </DropdownMenuItem>
+                                                            </AlertDialogTrigger>
+                                                            <AlertDialogContent>
+                                                                <AlertDialogHeader>
+                                                                    <AlertDialogTitleNew>Are you absolutely sure?</AlertDialogTitleNew>
+                                                                    <AlertDialogDescriptionNew>
+                                                                        This action cannot be undone. This will permanently delete {salesman.name}'s account.
+                                                                    </AlertDialogDescriptionNew>
+                                                                </AlertDialogHeader>
+                                                                <AlertDialogFooter>
+                                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                                    <AlertDialogAction onClick={() => onDelete(salesman.id)}>Delete</AlertDialogAction>
+                                                                </AlertDialogFooter>
+                                                            </AlertDialogContent>
+                                                        </AlertDialog>
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>
                                             </div>
@@ -547,7 +610,7 @@ function TeamHierarchyView({ hierarchy, onEdit, onView }: { hierarchy: any[], on
     )
 }
 
-function UserCard({ user, onEdit, onView }: { user: User, onEdit: (user: User) => void, onView: (id: string) => void }) {
+function UserCard({ user, onEdit, onView, onDelete }: { user: User, onEdit: (user: User) => void, onView: (id: string) => void, onDelete: (userId: string) => void }) {
     const userMap = useMemo(() => new Map(users.map(u => [u.id, u])), []);
     const getStatusVariant = (status: string) => {
         switch (status) {
@@ -585,9 +648,25 @@ function UserCard({ user, onEdit, onView }: { user: User, onEdit: (user: User) =
                         <DropdownMenuItem onClick={() => onEdit(user)}>
                             <Edit className="mr-2 h-4 w-4" /> Edit
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive">
-                            <Trash2 className="mr-2 h-4 w-4" /> Delete
-                        </DropdownMenuItem>
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive">
+                                    <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                </DropdownMenuItem>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitleNew>Are you absolutely sure?</AlertDialogTitleNew>
+                                    <AlertDialogDescriptionNew>
+                                        This action cannot be undone. This will permanently delete {user.name}'s account.
+                                    </AlertDialogDescriptionNew>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => onDelete(user.id)}>Delete</AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
                         <DropdownMenuSeparator />
                         <DropdownMenuLabel>Change Status</DropdownMenuLabel>
                         <DropdownMenuItem>Approve</DropdownMenuItem>

@@ -47,19 +47,19 @@ const products = [
 
 const customers = {
   'C&F': [
-    { id: 'CNF001', name: 'Global Logistics' },
+    { id: 'choice-cnf-001', name: 'Global Logistics' },
   ],
   'Super Stockist': [
-      { id: 'SS001', name: 'National Distributors', parent: 'CNF001' },
-      { id: 'SS002', name: 'Statewide Supplies', parent: 'CNF001' },
+      { id: 'choice-ss-001', name: 'National Distributors', parent: 'choice-cnf-001' },
+      { id: 'choice-ss-002', name: 'Statewide Supplies', parent: 'choice-cnf-001' },
   ],
   'Distributor': [
-    { id: 'DIST001', name: 'City Wholesalers', parent: 'SS001' },
-    { id: 'DIST002', name: 'Regional Traders', parent: 'SS002' },
+    { id: 'choice-dbr-001', name: 'City Wholesalers', parent: 'choice-ss-001' },
+    { id: 'choice-dbr-002', name: 'Regional Traders', parent: 'choice-ss-002' },
   ],
   'Retailer': [
-    { id: 'RET001', name: 'Corner Store', parent: 'DIST001' },
-    { id: 'RET002', name: 'Daily Needs', parent: 'DIST001' },
+    { id: 'choice-ret-001', name: 'Corner Store', parent: 'choice-dbr-001' },
+    { id: 'choice-ret-002', name: 'Daily Needs', parent: 'choice-dbr-001' },
   ]
 };
 
@@ -343,9 +343,23 @@ export default function NewOrderPage() {
                   {orderItems.map((item, index) => (
                     <div key={index} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_0.5fr_0.5fr_auto] gap-4 p-4 border rounded-lg relative">
                        <div className="absolute top-2 right-2 md:hidden">
-                         <Button type="button" variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => handleRemoveItem(index)}>
-                            <Trash2 className="h-4 w-4" />
-                         </Button>
+                         <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button type="button" variant="ghost" size="icon" className="h-7 w-7 text-destructive" disabled={orderItems.length === 1}>
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                    <AlertDialogDescription>This will remove the item from the order.</AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => handleRemoveItem(index)}>Remove Item</AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                         </AlertDialog>
                        </div>
                        <div className="space-y-2">
                          <Label htmlFor={`product-${index}`}>Product</Label>
@@ -374,9 +388,23 @@ export default function NewOrderPage() {
                          <Input id={`price-${index}`} type="number" value={item.price.toFixed(2)} readOnly />
                        </div>
                        <div className="hidden md:flex items-end">
-                         <Button type="button" variant="ghost" size="icon" className="text-destructive" onClick={() => handleRemoveItem(index)} disabled={orderItems.length === 1}>
-                            <Trash2 className="h-4 w-4" />
-                         </Button>
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button type="button" variant="ghost" size="icon" className="text-destructive" disabled={orderItems.length === 1}>
+                                  <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                    <AlertDialogDescription>This will remove the item from the order.</AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => handleRemoveItem(index)}>Remove Item</AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
                        </div>
                     </div>
                   ))}

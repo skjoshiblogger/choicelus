@@ -25,6 +25,17 @@ import { Calendar } from "@/components/ui/calendar"
 import { DateRange } from "react-day-picker"
 import { format, addDays } from "date-fns"
 import { cn } from "@/lib/utils"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  AlertDialogFooter,
+  AlertDialogDescription,
+} from "@/components/ui/alert-dialog"
 
 const orders = [
   { 
@@ -242,6 +253,11 @@ export default function OrdersPage() {
         const pending = orders.filter(o => o.status.toLowerCase() === 'pending');
         exportToExcel(pending);
     }
+    
+    const handleDeleteOrder = (orderId: string) => {
+        console.log(`Deleting order ${orderId}`);
+        // Here you would typically update your state to remove the order
+    }
 
     return (
         <div className="flex flex-col gap-6">
@@ -339,9 +355,25 @@ export default function OrdersPage() {
                                 </DialogTrigger>
                                 <OrderDetailsDialog order={order} />
                             </Dialog>
-                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive">
-                                <Trash2 className="h-4 w-4" />
-                            </Button>
+                             <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive">
+                                        <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This action cannot be undone. This will permanently delete order {order.id}.
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleDeleteOrder(order.id)}>Delete</AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
                         </div>
                     </div>
                     <div className="mt-4">
