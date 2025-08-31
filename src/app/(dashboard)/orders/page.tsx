@@ -15,25 +15,90 @@ import { useRouter } from 'next/navigation';
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { useState } from "react";
 
 const orders = [
-  { id: '#493', customer: 'Kamal Tea Company- Nohar', status: 'pending', date: '2025-08-30', amount: '0.00', salesman: 'Lalchand', items: 9 },
-  { id: '#491', customer: 'Hari Ram & Sons-RAISINGHNAGAR', status: 'pending', date: '2025-08-29', amount: '0.00', salesman: 'Lalchand', items: 14 },
-  { id: '#492', customer: 'Shree B.T. Enterprises-Ellanabad', status: 'pending', date: '2025-08-29', amount: '0.00', salesman: 'Admin User', items: 4 },
-  { id: '#490', customer: 'Mubhu Traders-Ganga Nagar', status: 'pending', date: '2025-08-28', amount: '0.00', salesman: 'Lalchand', items: 6 },
-  { id: 'ORD001', customer: 'Liam Johnson', email: 'liam@example.com', status: 'Delivered', date: '2023-06-23', amount: '250.00', salesman: 'John Doe', items: 2 },
-  { id: 'ORD002', customer: 'Olivia Smith', email: 'olivia@example.com', status: 'Dispatched', date: '2023-06-24', amount: '150.00', salesman: 'Jane Smith', items: 2 },
-  { id: 'ORD003', customer: 'Noah Williams', email: 'noah@example.com', status: 'Pending', date: '2023-06-25', amount: '350.00', salesman: 'John Doe', items: 2 },
-  { id: 'ORD004', customer: 'Emma Brown', email: 'emma@example.com', status: 'Delivered', date: '2023-06-26', amount: '450.00', salesman: 'Jane Smith', items: 1 },
+  { 
+    id: '#493', 
+    customer: 'Kamal Tea Company- Nohar', 
+    status: 'pending', 
+    date: '2025-08-30', 
+    amount: '180.00', 
+    salesman: 'Lalchand', 
+    items: [{ product: 'Garam Masala', variant: '100gm', quantity: 9, price: 20.00 }],
+    orderMethod: 'N/A'
+  },
+  { 
+    id: '#492', 
+    customer: 'Shree B.T. Enterprises-Ellanabad', 
+    status: 'pending', 
+    date: '2025-08-29', 
+    amount: '0.00', 
+    salesman: 'Admin User', 
+    items: [
+        { product: 'Kashmiri Mirch', variant: '10gm', quantity: 20, price: 10 },
+        { product: 'Kitchen King', variant: '10gm', quantity: 20, price: 12 },
+        { product: 'Pani Puri Masala', variant: '100gm', quantity: 180, price: 15 },
+        { product: 'Subji Masala', variant: '100gm', quantity: 10, price: 11 },
+    ],
+    orderMethod: 'N/A'
+  },
+  { 
+    id: '#491', 
+    customer: 'Hari Ram & Sons-RAISINGHNAGAR', 
+    status: 'pending', 
+    date: '2025-08-29', 
+    amount: '0.00', 
+    salesman: 'Lalchand', 
+    items: [],
+    orderMethod: 'N/A'
+  },
+  { 
+    id: '#490', 
+    customer: 'Mubhu Traders-Ganga Nagar', 
+    status: 'pending', 
+    date: '2025-08-28', 
+    amount: '0.00', 
+    salesman: 'Lalchand', 
+    items: [],
+    orderMethod: 'N/A'
+  },
+  { 
+    id: 'ORD001', 
+    customer: 'Liam Johnson', 
+    email: 'liam@example.com', 
+    status: 'Delivered', 
+    date: '2023-06-23', 
+    amount: '40.47', 
+    salesman: 'John Doe', 
+    items: [
+      { product: 'Aromatic Bliss Coffee Beans', variant: '250gm', quantity: 2, price: 15.99 },
+      { product: 'Sunrise Citrus Tea', variant: '50 bags', quantity: 1, price: 8.49 },
+    ],
+    orderMethod: 'Online'
+  },
+  { 
+    id: 'ORD002', 
+    customer: 'Olivia Smith', 
+    email: 'olivia@example.com', 
+    status: 'Dispatched', 
+    date: '2023-06-24', 
+    amount: '119.98', 
+    salesman: 'Jane Smith', 
+    items: [
+      { product: 'Meat Masala', variant: '100gm', quantity: 5, price: 20 },
+      { product: 'Spicy Chili Oil', variant: '150ml', quantity: 2, price: 9.99 },
+    ],
+    orderMethod: 'Phone'
+  },
 ];
+
+type Order = typeof orders[0];
 
 export default function OrdersPage() {
   const router = useRouter();
-
-  const handleRowClick = (orderId: string) => {
-    // Remove hash for URL parameter
-    router.push(`/orders/${orderId.replace('#', '')}`);
-  };
 
   const getStatusVariant = (status: string) => {
       switch (status.toLowerCase()) {
@@ -106,9 +171,14 @@ export default function OrdersPage() {
                         </div>
                     </div>
                     <div className="flex items-center gap-1">
-                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleRowClick(order.id)}>
-                            <Eye className="h-4 w-4" />
-                        </Button>
+                        <Dialog>
+                            <DialogTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                    <Eye className="h-4 w-4" />
+                                </Button>
+                            </DialogTrigger>
+                            <OrderDetailsDialog order={order} />
+                        </Dialog>
                          <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive">
                             <Trash2 className="h-4 w-4" />
                         </Button>
@@ -128,7 +198,7 @@ export default function OrdersPage() {
                     <span>{order.salesman}</span>
                 </div>
                  <div className="flex items-center gap-2">
-                    <span>{order.items} items</span>
+                    <span>{order.items.length} items</span>
                 </div>
                  <div className="col-span-3 font-semibold text-foreground text-base">
                     <span>₹{order.amount}</span>
@@ -142,5 +212,92 @@ export default function OrdersPage() {
           ))}
         </div>
     </div>
+  )
+}
+
+function OrderDetailsDialog({ order }: { order: Order }) {
+  const getStatusVariant = (status: string) => {
+      switch (status.toLowerCase()) {
+          case 'pending': return 'destructive';
+          case 'delivered': return 'secondary';
+          case 'dispatched': 'outline';
+          default: return 'default';
+      }
+  }
+
+  const totalAmount = order.items.reduce((acc, item) => acc + (item.quantity * item.price), 0);
+
+  return (
+    <DialogContent className="sm:max-w-3xl">
+      <DialogHeader>
+        <DialogTitle>Order Details</DialogTitle>
+      </DialogHeader>
+      <div className="grid gap-4 py-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="space-y-1">
+                <p className="text-sm font-medium text-muted-foreground">Order ID</p>
+                <p className="font-semibold">{order.id}</p>
+            </div>
+            <div className="space-y-1">
+                <p className="text-sm font-medium text-muted-foreground">Date</p>
+                <p className="font-semibold">{new Date(order.date).toLocaleDateString()}</p>
+            </div>
+            <div className="space-y-1">
+                <p className="text-sm font-medium text-muted-foreground">Customer</p>
+                <p className="font-semibold">{order.salesman}</p>
+            </div>
+            <div className="space-y-1">
+                <p className="text-sm font-medium text-muted-foreground">Distributor</p>
+                <p className="font-semibold">{order.customer}</p>
+            </div>
+            <div className="space-y-1">
+                <p className="text-sm font-medium text-muted-foreground">Status</p>
+                <Badge variant={getStatusVariant(order.status)} className="w-fit">{order.status}</Badge>
+            </div>
+             <div className="space-y-1">
+                <p className="text-sm font-medium text-muted-foreground">Order Method</p>
+                <p className="font-semibold">{order.orderMethod}</p>
+            </div>
+        </div>
+        <div>
+            <h3 className="text-lg font-semibold mb-2">Order Items</h3>
+            <Card>
+                <CardContent className="p-0">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Product</TableHead>
+                                <TableHead className="text-center">Quantity</TableHead>
+                                <TableHead className="text-right">Price</TableHead>
+                                <TableHead className="text-right">Total</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {order.items.map((item, index) => (
+                                <TableRow key={index}>
+                                    <TableCell>
+                                        <div className="font-medium">{item.product}</div>
+                                        <div className="text-sm text-muted-foreground">{item.variant}</div>
+                                    </TableCell>
+                                    <TableCell className="text-center">{item.quantity}</TableCell>
+                                    <TableCell className="text-right">₹{item.price.toFixed(2)}</TableCell>
+                                    <TableCell className="text-right">₹{(item.quantity * item.price).toFixed(2)}</TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+        </div>
+         <div className="flex justify-end">
+            <div className="w-full max-w-xs space-y-2">
+                 <div className="flex justify-between font-semibold text-lg">
+                    <span>Total Amount:</span>
+                    <span>₹{totalAmount.toFixed(2)}</span>
+                </div>
+            </div>
+        </div>
+      </div>
+    </DialogContent>
   )
 }
