@@ -75,14 +75,9 @@ function DatePickerWithRange({
 export default function TasksPage() {
   const router = useRouter();
 
-  const defaultDateRange = {
-    from: new Date(new Date().setMonth(new Date().getMonth() - 1)),
-    to: new Date(),
-  };
-
   const [statusFilter, setStatusFilter] = useState('all');
   const [creatorFilter, setCreatorFilter] = useState('all');
-  const [dateRange, setDateRange] = useState<DateRange | undefined>(defaultDateRange);
+  const [dateRange, setDateRange] = useState<DateRange | undefined>();
 
   const uniqueCreators = useMemo(() => {
     const creators = tasks.map(task => task.createdBy);
@@ -101,8 +96,7 @@ export default function TasksPage() {
         return (
             (statusFilter === 'all' || task.status.toLowerCase() === statusFilter.toLowerCase()) &&
             (creatorFilter === 'all' || task.createdBy === creatorFilter) &&
-            (!fromDate || taskDate >= fromDate) &&
-            (!toDate || taskDate <= toDate)
+            (!fromDate || !toDate || (taskDate >= fromDate && taskDate <= toDate))
         );
     });
   }, [statusFilter, creatorFilter, dateRange]);
@@ -111,7 +105,7 @@ export default function TasksPage() {
   const handleClearFilters = () => {
     setStatusFilter('all');
     setCreatorFilter('all');
-    setDateRange(defaultDateRange);
+    setDateRange(undefined);
   }
 
   const getPriorityVariant = (priority: string) => {
