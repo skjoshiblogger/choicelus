@@ -1,19 +1,21 @@
--- Users Table
+-- Users Table: Stores all user types including internal team and external customers
 CREATE TABLE users (
     id VARCHAR(255) PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
-    role ENUM('ASM', 'SO', 'Salesman', 'Admin') NOT NULL,
+    role ENUM('ASM', 'SO', 'Salesman', 'C&F', 'Super Stockist', 'Distributor', 'Retailer', 'Super Admin') NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
-    mobile VARCHAR(20) UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    assigned_to VARCHAR(255), -- manager's user id
+    mobile VARCHAR(20),
+    avatar_url VARCHAR(255),
+    assigned_to VARCHAR(255), -- Foreign key to another user (manager)
+    status ENUM('Pending', 'Approved', 'Rejected', 'Inactive') DEFAULT 'Pending',
+    unique_code VARCHAR(255), -- For new registrations
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    is_active BOOLEAN DEFAULT TRUE,
     FOREIGN KEY (assigned_to) REFERENCES users(id)
 );
 
--- Customers Table
+-- Customers Table: Detailed information about business entities
 CREATE TABLE customers (
     id VARCHAR(255) PRIMARY KEY,
     party_name VARCHAR(255) NOT NULL,
@@ -21,20 +23,21 @@ CREATE TABLE customers (
     contact_person VARCHAR(255),
     mobile VARCHAR(20),
     address TEXT,
-    location_url VARCHAR(2048),
     gst_number VARCHAR(15),
-    assigned_to VARCHAR(255), -- parent customer's id
     status ENUM('Active', 'Inactive') DEFAULT 'Active',
-    created_by VARCHAR(255) NOT NULL, -- user id
+    assigned_to_user VARCHAR(255), -- Link to the user (e.g., Salesman) responsible
+    assigned_to_customer VARCHAR(255), -- Link to the parent customer in the hierarchy (e.g., a Distributor is assigned to a Super Stockist)
+    location_url VARCHAR(255), -- For geo-tagging, especially for retailers
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (created_by) REFERENCES users(id)
+    FOREIGN KEY (assigned_to_user) REFERENCES users(id),
+    FOREIGN KEY (assigned_to_customer) REFERENCES customers(id)
 );
 
 -- Products Table
 CREATE TABLE products (
     id VARCHAR(255) PRIMARY KEY,
-    name VARCHAR(255) NOT NULL UNIQUE,
+    name VARCHAR(255) NOT NULL,
     packing_details VARCHAR(255),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -45,14 +48,13 @@ CREATE TABLE product_variants (
     id INT AUTO_INCREMENT PRIMARY KEY,
     product_id VARCHAR(255) NOT NULL,
     name VARCHAR(255) NOT NULL,
-    price_cnf DECIMAL(10, 2) NOT NULL,
-    price_ss DECIMAL(10, 2) NOT NULL,
-    price_dist DECIMAL(10, 2) NOT NULL,
-    price_ret DECIMAL(10, 2) NOT NULL,
+    price_cnf DECIMAL(10, 2),
+    price_ss DECIMAL(10, 2),
+    price_distributor DECIMAL(10, 2),
+    price_retailer DECIMAL(10, 2),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
-    UNIQUE (product_id, name)
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
 );
 
 -- Orders Table
@@ -61,14 +63,12 @@ CREATE TABLE orders (
     customer_id VARCHAR(255) NOT NULL,
     salesman_id VARCHAR(255) NOT NULL,
     order_date DATE NOT NULL,
-    status ENUM('Pending', 'Booked', 'Dispatched', 'Delivered', 'Cancelled') NOT NULL DEFAULT 'Pending',
-    total_amount DECIMAL(12, 2) NOT NULL,
-    order_through VARCHAR(50),
-    pack_type VARCHAR(50),
-    location_url VARCHAR(2048),
+    status ENUM('Pending', 'Booked', 'Dispatched', 'Delivered', 'Cancelled') NOT NULL,
+    total_amount DECIMAL(10, 2) NOT NULL,
+    order_method VARCHAR(50),
     special_note TEXT,
-    transport_name VARCHAR(255),
-    total_bags INT,
+    dispatch_bags INT,
+    dispatch_transport VARCHAR(255),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (customer_id) REFERENCES customers(id),
@@ -79,11 +79,26 @@ CREATE TABLE orders (
 CREATE TABLE order_items (
     id INT AUTO_INCREMENT PRIMARY KEY,
     order_id VARCHAR(255) NOT NULL,
-    variant_id INT NOT NULL,
+    product_variant_id INT NOT NULL,
     quantity INT NOT NULL,
-    price DECIMAL(10, 2) NOT NULL,
+    price DECIMAL(10, 2) NOT NULL, -- Price at the time of order
     FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
-    FOREIGN KEY (variant_id) REFERENCES product_variants(id)
+    FOREIGN KEY (product_variant_id) REFERENCES product_variants(id)
+);
+
+-- Attendance Table
+CREATE TABLE attendance (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id VARCHAR(255) NOT NULL,
+    visit_date DATE NOT NULL,
+    start_time TIME NOT NULL,
+    end_time TIME,
+    location_url VARCHAR(255),
+    customer_id VARCHAR(255),
+    market_visit_details TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (customer_id) REFERENCES customers(id)
 );
 
 -- Tasks Table
@@ -94,43 +109,27 @@ CREATE TABLE tasks (
     status ENUM('Open', 'In Progress', 'Completed', 'On Hold') DEFAULT 'Open',
     priority ENUM('High', 'Medium', 'Low') DEFAULT 'Medium',
     category VARCHAR(50),
-    assignee_id VARCHAR(255) NOT NULL,
     creator_id VARCHAR(255) NOT NULL,
+    assignee_id VARCHAR(255) NOT NULL,
     due_date DATE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (assignee_id) REFERENCES users(id),
-    FOREIGN KEY (creator_id) REFERENCES users(id)
+    FOREIGN KEY (creator_id) REFERENCES users(id),
+    FOREIGN KEY (assignee_id) REFERENCES users(id)
 );
 
--- Task Comments Table
-CREATE TABLE task_comments (
+-- Task Chat Table
+CREATE TABLE task_chat (
     id INT AUTO_INCREMENT PRIMARY KEY,
     task_id INT NOT NULL,
     user_id VARCHAR(255) NOT NULL,
-    comment TEXT NOT NULL,
-    recipient_scope VARCHAR(50), -- e.g., 'all', 'asm-team', specific user_id
+    message TEXT NOT NULL,
+    sent_to VARCHAR(255), -- Can be a user ID or a role group like 'ASM Team'
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE,
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
--- Attendance Table
-CREATE TABLE attendance (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id VARCHAR(255) NOT NULL,
-    visit_type ENUM('C&F', 'Super Stockist', 'Distributor', 'Market Visit'),
-    customer_id VARCHAR(255), -- Can be null for market visits
-    market_details TEXT,
-    start_time DATETIME NOT NULL,
-    end_time DATETIME,
-    location_url_start VARCHAR(2048),
-    location_url_end VARCHAR(2048),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (user_id) REFERENCES users(id),
-    FOREIGN KEY (customer_id) REFERENCES customers(id)
-);
-
--- Insert Super Admin "MD"
-INSERT INTO users (id, name, role, email, password_hash, is_active)
-VALUES ('MD_ADMIN', 'MD', 'Admin', 'md.admin@example.com', 'default_password_hash', TRUE);
+-- Insert Super Admin User
+INSERT INTO users (id, name, role, email, password_hash, status) 
+VALUES ('MD001', 'MD', 'Super Admin', 'admin@example.com', 'your_super_secure_hashed_password', 'Approved');

@@ -1,9 +1,20 @@
+
+'use client'
+
 import type { ReactNode } from 'react';
-import { SidebarProvider, Sidebar, SidebarInset } from '@/components/ui/sidebar';
+import { SidebarProvider, Sidebar, SidebarInset, useSidebar } from '@/components/ui/sidebar';
 import { Nav } from '@/components/dashboard/nav';
 import { Header } from '@/components/dashboard/header';
+import { usePathname } from 'next/navigation';
 
-export default function DashboardLayout({ children }: { children: ReactNode }) {
+function AppLayout({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const noLayoutRoutes = ['/login', '/register'];
+
+  if (noLayoutRoutes.includes(pathname)) {
+    return <>{children}</>;
+  }
+
   return (
     <SidebarProvider>
       <Sidebar variant="floating" collapsible="icon">
@@ -16,5 +27,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         </main>
       </SidebarInset>
     </SidebarProvider>
+  );
+}
+
+
+export default function DashboardLayout({ children }: { children: ReactNode }) {
+  return (
+      <AppLayout>{children}</AppLayout>
   );
 }

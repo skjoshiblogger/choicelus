@@ -10,11 +10,13 @@ import {
 } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { PlusCircle, Search, Mail, Phone, CalendarDays, MoreVertical, Edit, Trash2, UserCheck, Users, Briefcase } from "lucide-react"
+import { PlusCircle, Search, Mail, Phone, CalendarDays, MoreVertical, Edit, Trash2, UserCheck, Users, Briefcase, CheckCircle, XCircle, Clock } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
@@ -44,6 +46,7 @@ import {
 } from "@/components/ui/tabs"
 import { useState, useEffect, useMemo } from "react"
 import { useRouter } from 'next/navigation'
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 const users = [
   {
@@ -55,6 +58,7 @@ const users = [
     joined: '2023-01-15',
     avatar: 'https://picsum.photos/100?random=1',
     assignedTo: null,
+    status: 'Approved'
   },
   {
     id: 'USR002',
@@ -65,6 +69,7 @@ const users = [
     joined: '2023-02-20',
     avatar: 'https://picsum.photos/100?random=2',
     assignedTo: 'USR001',
+    status: 'Approved'
   },
   {
     id: 'USR003',
@@ -75,6 +80,7 @@ const users = [
     joined: '2023-03-10',
     avatar: 'https://picsum.photos/100?random=3',
     assignedTo: 'USR002',
+    status: 'Approved'
   },
   {
     id: 'USR004',
@@ -85,6 +91,7 @@ const users = [
     joined: '2023-03-12',
     avatar: 'https://picsum.photos/100?random=4',
     assignedTo: 'USR005',
+    status: 'Approved'
   },
     {
     id: 'USR005',
@@ -95,6 +102,7 @@ const users = [
     joined: '2022-11-05',
     avatar: 'https://picsum.photos/100?random=5',
     assignedTo: 'USR001',
+    status: 'Approved'
   },
   {
     id: 'USR006',
@@ -105,6 +113,29 @@ const users = [
     joined: '2024-01-02',
     avatar: 'https://picsum.photos/100?random=6',
     assignedTo: 'USR002',
+    status: 'Approved'
+  },
+  {
+    id: 'USR007',
+    name: 'Global Logistics',
+    role: 'C&F',
+    email: 'global.log@example.com',
+    mobile: '+91 99988 77665',
+    joined: '2024-07-30',
+    avatar: 'https://picsum.photos/100?random=7',
+    assignedTo: null,
+    status: 'Pending'
+  },
+   {
+    id: 'USR008',
+    name: 'National Distributors',
+    role: 'Super Stockist',
+    email: 'national.dist@example.com',
+    mobile: '+91 88877 66554',
+    joined: '2024-07-31',
+    avatar: 'https://picsum.photos/100?random=8',
+    assignedTo: null,
+    status: 'Rejected'
   },
 ];
 
@@ -113,7 +144,10 @@ type User = typeof users[0];
 const roleColors: {[key: string]: 'default' | 'secondary' | 'destructive' | 'outline' | null | undefined } = {
     'ASM': 'destructive',
     'SO': 'secondary',
-    'Salesman': 'outline'
+    'Salesman': 'outline',
+    'C&F': 'default',
+    'Super Stockist': 'default',
+    'Distributor': 'default'
 }
 
 
@@ -123,6 +157,8 @@ export default function TeamPage() {
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
   const [selectedRole, setSelectedRole] = useState('')
   const [searchTerm, setSearchTerm] = useState('');
+  
+  const pendingApprovals = useMemo(() => users.filter(u => u.status === 'Pending'), []);
 
   useEffect(() => {
     if (selectedUser) {
@@ -155,8 +191,9 @@ export default function TeamPage() {
   const allSalesmen = users.filter(u => u.role === 'Salesman');
 
   const filteredUsers = useMemo(() => {
-    if (!searchTerm) return users;
-    return users.filter(u => u.name.toLowerCase().includes(searchTerm.toLowerCase()));
+    let filtered = users.filter(u => ['ASM', 'SO', 'Salesman'].includes(u.role) && u.status === 'Approved');
+    if (!searchTerm) return filtered;
+    return filtered.filter(u => u.name.toLowerCase().includes(searchTerm.toLowerCase()));
   }, [searchTerm]);
 
 
@@ -181,12 +218,45 @@ export default function TeamPage() {
         <div className="flex items-start justify-between">
             <div>
                 <h1 className="text-3xl font-bold tracking-tight">User Management</h1>
-                <p className="text-muted-foreground">Manage your Area Sales Managers (ASMs), Sales Officers (SOs), and Salesmen here.</p>
+                <p className="text-muted-foreground">Manage your team and customer accounts here.</p>
             </div>
             <Button onClick={handleAddNew}>
                 <PlusCircle className="mr-2 h-4 w-4" /> Add User
             </Button>
         </div>
+        
+        {pendingApprovals.length > 0 && (
+            <Alert>
+              <AlertTitle className="flex items-center gap-2">
+                <UserCheck className="h-5 w-5" />
+                New Registration Requests
+              </AlertTitle>
+              <AlertDescription>
+                You have {pendingApprovals.length} new user(s) waiting for approval.
+                 <div className="mt-4 flex gap-4">
+                    {pendingApprovals.map(user => (
+                        <div key={user.id} className="p-3 rounded-lg border bg-background flex items-center justify-between w-full max-w-xs">
+                           <div className="flex items-center gap-3">
+                             <Avatar className="h-10 w-10">
+                                <AvatarImage src={user.avatar} data-ai-hint="user avatar" />
+                                <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <p className="font-semibold">{user.name}</p>
+                                <p className="text-xs text-muted-foreground">{user.role}</p>
+                            </div>
+                           </div>
+                           <div className="flex gap-1">
+                             <Button size="icon" variant="ghost" className="h-8 w-8 text-green-600"><CheckCircle className="h-4 w-4" /></Button>
+                             <Button size="icon" variant="ghost" className="h-8 w-8 text-red-600"><XCircle className="h-4 w-4" /></Button>
+                           </div>
+                        </div>
+                    ))}
+                 </div>
+              </AlertDescription>
+            </Alert>
+        )}
+
         <div className="flex items-center justify-between gap-4">
             <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -196,7 +266,7 @@ export default function TeamPage() {
         
         <Tabs defaultValue="all">
           <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="all">All</TabsTrigger>
+            <TabsTrigger value="all">All Employees</TabsTrigger>
             <TabsTrigger value="asm">ASMs ({allAsms.length})</TabsTrigger>
             <TabsTrigger value="so">SOs ({allSos.length})</TabsTrigger>
             <TabsTrigger value="salesman">Salesmen ({allSalesmen.length})</TabsTrigger>
@@ -249,6 +319,9 @@ export default function TeamPage() {
                     <SelectItem value="ASM">Area Sales Manager (ASM)</SelectItem>
                     <SelectItem value="SO">Sales Officer (SO)</SelectItem>
                     <SelectItem value="Salesman">Salesman</SelectItem>
+                    <SelectItem value="C&F">C&F</SelectItem>
+                    <SelectItem value="Super Stockist">Super Stockist</SelectItem>
+                    <SelectItem value="Distributor">Distributor</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -421,11 +494,30 @@ function TeamHierarchyView({ hierarchy, onEdit, onView }: { hierarchy: any[], on
 
 function UserCard({ user, onEdit, onView }: { user: User, onEdit: (user: User) => void, onView: (id: string) => void }) {
     const userMap = useMemo(() => new Map(users.map(u => [u.id, u])), []);
+    const getStatusVariant = (status: string) => {
+        switch (status) {
+            case 'Approved': return 'secondary';
+            case 'Pending': return 'default';
+            case 'Rejected': return 'destructive';
+            default: return 'outline';
+        }
+    }
+    const getStatusIcon = (status: string) => {
+        switch (status) {
+            case 'Approved': return <CheckCircle className="h-4 w-4 text-green-500" />;
+            case 'Pending': return <Clock className="h-4 w-4 text-yellow-500" />;
+            case 'Rejected': return <XCircle className="h-4 w-4 text-red-500" />;
+            default: return null;
+        }
+    }
     
     return (
         <Card key={user.id} className="relative cursor-pointer hover:bg-muted/50" onClick={() => onView(user.id)}>
-            <CardContent className="pt-6">
-            <div className="absolute top-2 right-2">
+            <CardHeader className="flex-row items-center justify-between">
+                <Badge variant={getStatusVariant(user.status)}>
+                    {getStatusIcon(user.status)}
+                    <span className="ml-1">{user.status}</span>
+                </Badge>
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
@@ -433,25 +525,33 @@ function UserCard({ user, onEdit, onView }: { user: User, onEdit: (user: User) =
                         </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                        <DropdownMenuItem onClick={() => onView(user.id)}>View Details</DropdownMenuItem>
                         <DropdownMenuItem onClick={() => onEdit(user)}>
                             <Edit className="mr-2 h-4 w-4" /> Edit
                         </DropdownMenuItem>
                         <DropdownMenuItem className="text-destructive">
                             <Trash2 className="mr-2 h-4 w-4" /> Delete
                         </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuLabel>Change Status</DropdownMenuLabel>
+                        <DropdownMenuItem>Approve</DropdownMenuItem>
+                        <DropdownMenuItem>Reject</DropdownMenuItem>
+                        <DropdownMenuItem>Set to Pending</DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
-            </div>
-            <div className="flex flex-col items-center gap-4 text-center">
-                <Avatar className="h-20 w-20">
-                    <AvatarImage src={user.avatar} data-ai-hint="user avatar" />
-                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <div>
-                    <h3 className="text-lg font-semibold">{user.name}</h3>
-                    <Badge variant={roleColors[user.role]}>{user.role}</Badge>
+            </CardHeader>
+            <CardContent>
+                <div className="flex flex-col items-center gap-4 text-center">
+                    <Avatar className="h-20 w-20">
+                        <AvatarImage src={user.avatar} data-ai-hint="user avatar" />
+                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <div>
+                        <h3 className="text-lg font-semibold">{user.name}</h3>
+                        <Badge variant={roleColors[user.role]}>{user.role}</Badge>
+                    </div>
                 </div>
-            </div>
                 <div className="mt-6 space-y-3">
                 <div className="flex items-center gap-3 text-sm">
                     <Mail className="h-4 w-4 text-muted-foreground" />
@@ -471,8 +571,9 @@ function UserCard({ user, onEdit, onView }: { user: User, onEdit: (user: User) =
                         <span>Assigned to <span className="font-semibold">{userMap.get(user.assignedTo)?.name}</span></span>
                     </div>
                 )}
-            </div>
+                </div>
             </CardContent>
         </Card>
     );
 }
+
