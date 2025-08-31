@@ -3,7 +3,7 @@
 
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { File, PlusCircle } from 'lucide-react';
+import { File, PlusCircle, Box } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import Link from 'next/link';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 
 const products = [
   {
@@ -105,13 +106,11 @@ export default function ProductsPage() {
   };
 
   const handleExportPDF = () => {
-    // Placeholder for PDF export functionality
     console.log("Exporting to PDF...");
     alert("PDF export functionality is not yet implemented.");
   };
 
   const handleExportExcel = () => {
-    // Placeholder for Excel export functionality
     console.log("Exporting to Excel...");
     alert("Excel export functionality is not yet implemented.");
   };
@@ -119,18 +118,15 @@ export default function ProductsPage() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold tracking-tight">Product Catalog</h1>
+        <div>
+            <h1 className="text-3xl font-bold tracking-tight">Product Catalog</h1>
+            <p className="text-muted-foreground">Manage your products and their variants.</p>
+        </div>
         <div className="flex items-center gap-2">
             <Button size="sm" variant="outline" className="h-8 gap-1" onClick={handleExportPDF}>
               <File className="h-3.5 w-3.5" />
               <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                Export to PDF
-              </span>
-            </Button>
-            <Button size="sm" variant="outline" className="h-8 gap-1" onClick={handleExportExcel}>
-              <File className="h-3.5 w-3.5" />
-              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                Export to Excel
+                Export PDF
               </span>
             </Button>
             <Button asChild size="sm" className="h-8 gap-1">
@@ -143,38 +139,54 @@ export default function ProductsPage() {
             </Button>
         </div>
       </div>
-      <div className="border rounded-lg">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Product Name</TableHead>
-              <TableHead>Variants</TableHead>
-              <TableHead>Packing</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {products.map((product) => (
-              <TableRow key={product.id}>
-                <TableCell className="font-medium">
-                    <span onClick={() => handleRowClick(product.id)} className="cursor-pointer hover:underline">
-                        {product.name}
-                    </span>
-                </TableCell>
-                <TableCell>
-                  <div className="flex flex-wrap gap-2">
-                    {product.variants.map((variant) => (
-                      <Badge key={variant.name} variant="outline">
-                        {variant.name} - ₹{typeof variant.mrp === 'number' ? variant.mrp.toFixed(2) : variant.mrp}
-                      </Badge>
-                    ))}
-                  </div>
-                </TableCell>
-                <TableCell>{product.packing.split(' ')[0]}</TableCell>
+      <Card>
+        <CardContent className="p-0">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-gradient-to-r from-primary to-blue-400 hover:bg-gradient-to-r hover:from-primary hover:to-blue-400">
+                <TableHead className="text-primary-foreground rounded-tl-lg">Product Name</TableHead>
+                <TableHead className="text-primary-foreground">Variants</TableHead>
+                <TableHead className="text-primary-foreground">Packing</TableHead>
+                <TableHead className="text-primary-foreground rounded-tr-lg w-[100px] text-center">Actions</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+            </TableHeader>
+            <TableBody>
+              {products.map((product) => (
+                <TableRow key={product.id}>
+                  <TableCell className="font-medium">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-md bg-muted">
+                           <Box className="w-5 h-5 text-muted-foreground" />
+                        </div>
+                        <div>
+                            <span onClick={() => handleRowClick(product.id)} className="cursor-pointer hover:underline font-semibold">
+                                {product.name}
+                            </span>
+                            <p className="text-xs text-muted-foreground">{product.id}</p>
+                        </div>
+                      </div>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap gap-2">
+                      {product.variants.map((variant) => (
+                        <Badge key={variant.name} variant="secondary">
+                          {variant.name} - ₹{typeof variant.mrp === 'number' ? variant.mrp.toFixed(2) : variant.mrp}
+                        </Badge>
+                      ))}
+                    </div>
+                  </TableCell>
+                  <TableCell>{product.packing.split(' ')[0]}</TableCell>
+                  <TableCell className="text-center">
+                    <Button variant="outline" size="sm" onClick={() => handleRowClick(product.id)}>
+                        Edit
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
   );
 }
