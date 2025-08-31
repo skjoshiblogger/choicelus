@@ -1,6 +1,7 @@
 
 'use client';
 
+import React from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { File, PlusCircle, Box, ChevronDown } from 'lucide-react';
@@ -124,7 +125,7 @@ export default function ProductsPage() {
             <TableBody>
               {products.map((product) => (
                 <Collapsible asChild key={product.id} open={openCollapsible === product.id} onOpenChange={() => setOpenCollapsible(openCollapsible === product.id ? null : product.id)}>
-                    <React.Fragment>
+                    <>
                     <TableRow>
                         <TableCell className="font-medium">
                             <div className="flex items-center gap-3">
@@ -183,7 +184,7 @@ export default function ProductsPage() {
                             </TableCell>
                         </tr>
                     </CollapsibleContent>
-                    </React.Fragment>
+                    </>
                 </Collapsible>
               ))}
             </TableBody>
