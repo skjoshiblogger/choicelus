@@ -5,6 +5,8 @@ import * as React from "react"
 import { Calendar as CalendarIcon } from "lucide-react"
 import { addDays, format } from "date-fns"
 import type { DateRange } from "react-day-picker"
+import { useRouter } from 'next/navigation';
+
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -91,6 +93,23 @@ const reportData = [
 
 
 export default function ReportsPage() {
+    const router = useRouter();
+
+    const handleRowClick = (item: typeof reportData[0]) => {
+        // Placeholder navigation. In a real app, you'd have detail pages for these.
+        // For now, let's just log it and maybe navigate to a generic page or the user's page.
+        console.log("Navigating to details for:", item.name);
+        
+        // Example navigation logic
+        if (item.role === 'Salesman' || item.role === 'SO' || item.role === 'ASM') {
+           const userId = `USR00${item.id}`; // mock user id
+           router.push(`/team`); // a real implementation would go to /team/${userId}
+        } else {
+            // default navigation
+           router.push(`/reports`);
+        }
+    };
+    
     return (
         <div className="flex flex-col gap-4">
             <h1 className="text-3xl font-bold tracking-tight">Reports</h1>
@@ -146,7 +165,7 @@ export default function ReportsPage() {
                         </TableHeader>
                         <TableBody>
                             {reportData.map(item => (
-                                <TableRow key={item.id}>
+                                <TableRow key={item.id} onClick={() => handleRowClick(item)} className="cursor-pointer">
                                     <TableCell>{item.name}</TableCell>
                                     <TableCell>{item.role}</TableCell>
                                     <TableCell>{item.area}</TableCell>
