@@ -43,11 +43,11 @@ export function Nav() {
   return (
     <>
       <SidebarHeader>
-        <div className="flex items-center gap-2 p-2">
-            <div className="p-2 rounded-lg bg-blue-500 text-white">
+        <div className="flex items-center gap-3 p-2">
+            <div className="p-2.5 rounded-lg bg-primary/20 text-primary">
                 <Briefcase className="w-6 h-6" />
             </div>
-            <h1 className="text-xl font-semibold text-sidebar-foreground">OrderFlow</h1>
+            <h1 className="text-xl font-bold text-sidebar-foreground">OrderFlow</h1>
         </div>
       </SidebarHeader>
       <SidebarContent className="p-2">
@@ -56,7 +56,7 @@ export function Nav() {
             <SidebarMenuItem key={link.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === link.href}
+                isActive={pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href))}
                 tooltip={link.label}
               >
                 <Link href={link.href}>

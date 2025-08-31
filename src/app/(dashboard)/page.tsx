@@ -19,7 +19,8 @@ import {
   Building,
   CheckCircle2,
   Clock,
-  UserCircle
+  UserCircle,
+  BarChart,
 } from 'lucide-react';
 import Link from 'next/link';
 import { WeeklyOrdersChart } from '@/components/dashboard/weekly-orders-chart';
@@ -35,17 +36,17 @@ const kpiData = [
 ];
 
 const recentActivity = [
-    { text: 'New order placed', subtext: 'John Sales', time: '5 min ago', icon: CheckCircle2, iconColor: 'text-green-500' },
-    { text: 'Payment received', subtext: 'North Distributor', time: '15 min ago', icon: CheckCircle2, iconColor: 'text-green-500' },
-    { text: 'Order dispatched', subtext: 'Retailer Store 1', time: '1 hour ago', icon: Clock, iconColor: 'text-blue-500' },
-    { text: 'New user registered', subtext: 'Jane Retailer', time: '2 hours ago', icon: UserCircle, iconColor: 'text-blue-500' },
+    { text: 'New order #ORD005 placed', subtext: 'John Sales', time: '5 min ago', icon: CheckCircle2, iconColor: 'text-green-500', href: '/orders/ORD005' },
+    { text: 'Payment received from North Distributor', subtext: '₹15,000 received', time: '15 min ago', icon: CheckCircle2, iconColor: 'text-green-500', href: '/reports' },
+    { text: 'Order #ORD004 dispatched', subtext: 'To Retailer Store 1', time: '1 hour ago', icon: Clock, iconColor: 'text-blue-500', href: '/orders/ORD004' },
+    { text: 'New user registered', subtext: 'Jane Retailer', time: '2 hours ago', icon: UserCircle, iconColor: 'text-blue-500', href: '/team' },
 ];
 
 const quickActions = [
-    { text: 'Add User', icon: UserPlus, href: '/team/new' },
+    { text: 'Add User', icon: UserPlus, href: '/team' },
     { text: 'Add Product', icon: Box, href: '/products/new' },
     { text: 'Add Customer', icon: Building, href: '/customers/new' },
-    { text: 'View Reports', icon: AreaChart, href: '/reports' },
+    { text: 'View Reports', icon: BarChart, href: '/reports' },
 ];
 
 export default function DashboardPage() {
@@ -85,7 +86,7 @@ export default function DashboardPage() {
           <CardContent>
             <div className="space-y-6">
                 {recentActivity.map((activity, index) => (
-                    <div key={index} className="flex items-center gap-4">
+                    <Link href={activity.href} key={index} className="flex items-center gap-4 hover:bg-muted/50 -m-3 p-3 rounded-lg cursor-pointer transition-colors">
                         <div className={`p-2 bg-muted rounded-full ${activity.iconColor}`}>
                            <activity.icon className="h-5 w-5 text-current" />
                         </div>
@@ -94,7 +95,7 @@ export default function DashboardPage() {
                             <p className="text-sm text-muted-foreground">{activity.subtext}</p>
                         </div>
                         <p className="text-sm text-muted-foreground">{activity.time}</p>
-                    </div>
+                    </Link>
                 ))}
             </div>
           </CardContent>
@@ -106,8 +107,8 @@ export default function DashboardPage() {
           <CardContent className="grid grid-cols-2 gap-4">
             {quickActions.map((action) => (
                 <Link href={action.href} key={action.text}>
-                    <Card className="flex flex-col items-center justify-center p-4 h-full hover:bg-muted/50 cursor-pointer transition-colors">
-                        <action.icon className="h-8 w-8 mb-2 text-primary" />
+                    <Card className="flex flex-col items-center justify-center p-4 h-full hover:bg-primary/10 cursor-pointer transition-colors group">
+                        <action.icon className="h-8 w-8 mb-2 text-primary transition-transform group-hover:scale-110" />
                         <p className="text-sm font-medium text-center">{action.text}</p>
                     </Card>
                 </Link>
