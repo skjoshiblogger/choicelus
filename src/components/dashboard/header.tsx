@@ -41,6 +41,20 @@ export function Header() {
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b bg-background/80 backdrop-blur-sm px-4 sm:px-6 lg:px-8">
         <SidebarTrigger className="md:hidden" />
+        <div className="flex items-center gap-4">
+             <svg
+                className="w-24 h-24"
+                viewBox="0 0 200 40"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <text x="0" y="30" fontFamily="Arial, sans-serif" fontSize="30" fontWeight="bold">
+                  <tspan fill="#d9534f">Ch</tspan>
+                  <tspan fill="#428bca">oi</tspan>
+                  <tspan fill="#5cb85c">ce</tspan>
+                  <tspan fill="#337ab7" fontSize="40" dy="-2">+</tspan>
+                </text>
+              </svg>
+        </div>
         <div className="flex w-full items-center justify-end gap-4 md:ml-auto md:w-auto">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

@@ -45,21 +45,7 @@ export function Nav() {
   return (
     <>
       <SidebarHeader>
-        <div className="flex items-center justify-center">
-            <svg
-              className="w-24 h-24"
-              viewBox="0 0 200 40"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <text x="0" y="30" fontFamily="Arial, sans-serif" fontSize="30" fontWeight="bold">
-                <tspan fill="#d9534f">Ch</tspan>
-                <tspan fill="#428bca">oi</tspan>
-                <tspan fill="#5cb85c">ce</tspan>
-                <tspan fill="#337ab7" fontSize="40" dy="-2">+</tspan>
-              </text>
-            </svg>
-            <span className="sr-only">Choice+</span>
-        </div>
+        
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>
