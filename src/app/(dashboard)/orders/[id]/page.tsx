@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
@@ -17,6 +18,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { use } from 'react';
 
 // Mock Data - in a real app, you'd fetch this
 const orders = [
@@ -74,14 +76,24 @@ const orders = [
     ],
     total: 122.00
   },
+   { 
+    id: '493', 
+    customer: 'Kamal Tea Company- Nohar', 
+    date: '2025-08-30', 
+    salesman: 'Lalchand',
+    items: [
+        { product: 'Garam Masala', variant: '100gm', quantity: 9, price: 20.00 },
+    ],
+    total: 180.00
+  },
 ];
 
-export default function OrderDetailsPage() {
+export default function OrderDetailsPage({ params }: { params: { id: string } }) {
   const router = useRouter();
-  const params = useParams();
   const id = params.id as string;
+  const orderId = id.startsWith('ORD') ? id : `ORD${id.padStart(3, '0')}`; // Handle both formats for now
 
-  const order = orders.find((o) => o.id === id);
+  const order = orders.find((o) => o.id === id || o.id === orderId);
 
   if (!order) {
     return <div>Order not found</div>;
@@ -92,11 +104,11 @@ export default function OrderDetailsPage() {
   };
 
   const handleEdit = () => {
-    router.push(`/orders/new?edit=${id}`);
+    router.push(`/orders/new?edit=${order.id}`);
   };
 
   const handleDelete = () => {
-    console.log(`Deleting order ${id}`);
+    console.log(`Deleting order ${order.id}`);
     router.push('/orders');
   };
 
