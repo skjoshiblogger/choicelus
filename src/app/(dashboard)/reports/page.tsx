@@ -134,6 +134,14 @@ export default function ReportsPage() {
         setFilteredData(data);
     };
 
+    const handleClearFilters = () => {
+        setAsm("");
+        setSo("");
+        setSalesman("");
+        setDate(undefined);
+        setFilteredData(reportData);
+    };
+
     const uniqueAsms = [...new Set(reportData.map(item => item.area))];
     const uniqueSos = [...new Set(reportData.filter(item => item.role === 'SO').map(item => item.name))];
     const uniqueSalesmen = [...new Set(reportData.filter(item => item.role === 'Salesman').map(item => item.name))];
@@ -180,6 +188,7 @@ export default function ReportsPage() {
                         </Select>
                         <DatePickerWithRange date={date} setDate={setDate} />
                          <Button onClick={handleApplyFilters}>Apply Filters</Button>
+                         <Button variant="outline" onClick={handleClearFilters}>Clear Filters</Button>
                     </div>
 
                     <Table>
