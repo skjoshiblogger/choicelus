@@ -125,66 +125,66 @@ export default function ProductsPage() {
             <TableBody>
               {products.map((product) => (
                 <Collapsible asChild key={product.id} open={openCollapsible === product.id} onOpenChange={() => setOpenCollapsible(openCollapsible === product.id ? null : product.id)}>
-                    <>
-                    <TableRow>
-                        <TableCell className="font-medium">
-                            <div className="flex items-center gap-3">
-                                <div className="p-2 rounded-md bg-muted">
-                                <Box className="w-5 h-5 text-muted-foreground" />
-                                </div>
-                                <div>
-                                    <span onClick={() => handleRowClick(product.id)} className="cursor-pointer hover:underline font-semibold">
-                                        {product.name}
-                                    </span>
-                                    <p className="text-xs text-muted-foreground">{product.id}</p>
-                                </div>
-                            </div>
-                        </TableCell>
-                        <TableCell>
-                            <CollapsibleTrigger asChild>
-                                <Button variant="ghost" size="sm" className="flex items-center gap-2">
-                                    <span>Show {product.variants.length} variants</span>
-                                    <ChevronDown className="h-4 w-4 transition-transform data-[state=open]:rotate-180" />
-                                </Button>
-                            </CollapsibleTrigger>
-                        </TableCell>
-                        <TableCell>{product.packing}</TableCell>
-                        <TableCell className="text-center">
-                            <Button variant="outline" size="sm" onClick={() => handleRowClick(product.id)}>
-                                Edit
-                            </Button>
-                        </TableCell>
-                    </TableRow>
-                    <CollapsibleContent asChild>
-                        <tr className="bg-muted/50">
-                            <TableCell colSpan={4} className="p-0">
-                                <div className="p-4">
-                                <h4 className="font-semibold mb-2 ml-2">Available Variants</h4>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>Variant</TableHead>
-                                            {visibleTiers.map(tier => (
-                                                <TableHead key={tier} className="text-right">{tierLabels[tier as keyof typeof tierLabels]} Price</TableHead>
-                                            ))}
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {product.variants.map((variant) => (
-                                            <TableRow key={variant.name}>
-                                                <TableCell>{variant.name}</TableCell>
-                                                {visibleTiers.map(tier => (
-                                                    <TableCell key={tier} className="text-right font-mono">₹{variant.prices[tier as keyof typeof variant.prices].toFixed(2)}</TableCell>
-                                                ))}
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                                </div>
-                            </TableCell>
-                        </tr>
-                    </CollapsibleContent>
-                    </>
+                    <React.Fragment>
+                      <TableRow>
+                          <TableCell className="font-medium">
+                              <div className="flex items-center gap-3">
+                                  <div className="p-2 rounded-md bg-muted">
+                                  <Box className="w-5 h-5 text-muted-foreground" />
+                                  </div>
+                                  <div>
+                                      <span onClick={() => handleRowClick(product.id)} className="cursor-pointer hover:underline font-semibold">
+                                          {product.name}
+                                      </span>
+                                      <p className="text-xs text-muted-foreground">{product.id}</p>
+                                  </div>
+                              </div>
+                          </TableCell>
+                          <TableCell>
+                              <CollapsibleTrigger asChild>
+                                  <Button variant="ghost" size="sm" className="flex items-center gap-2">
+                                      <span>Show {product.variants.length} variants</span>
+                                      <ChevronDown className="h-4 w-4 transition-transform data-[state=open]:rotate-180" />
+                                  </Button>
+                              </CollapsibleTrigger>
+                          </TableCell>
+                          <TableCell>{product.packing}</TableCell>
+                          <TableCell className="text-center">
+                              <Button variant="outline" size="sm" onClick={() => handleRowClick(product.id)}>
+                                  Edit
+                              </Button>
+                          </TableCell>
+                      </TableRow>
+                      <CollapsibleContent asChild>
+                          <tr className="bg-muted/50">
+                              <TableCell colSpan={4} className="p-0">
+                                  <div className="p-4">
+                                  <h4 className="font-semibold mb-2 ml-2">Available Variants</h4>
+                                  <Table>
+                                      <TableHeader>
+                                          <TableRow>
+                                              <TableHead>Variant</TableHead>
+                                              {visibleTiers.map(tier => (
+                                                  <TableHead key={tier} className="text-right">{tierLabels[tier as keyof typeof tierLabels]} Price</TableHead>
+                                              ))}
+                                          </TableRow>
+                                      </TableHeader>
+                                      <TableBody>
+                                          {product.variants.map((variant) => (
+                                              <TableRow key={variant.name}>
+                                                  <TableCell>{variant.name}</TableCell>
+                                                  {visibleTiers.map(tier => (
+                                                      <TableCell key={tier} className="text-right font-mono">₹{variant.prices[tier as keyof typeof variant.prices].toFixed(2)}</TableCell>
+                                                  ))}
+                                              </TableRow>
+                                          ))}
+                                      </TableBody>
+                                  </Table>
+                                  </div>
+                              </TableCell>
+                          </tr>
+                      </CollapsibleContent>
+                    </React.Fragment>
                 </Collapsible>
               ))}
             </TableBody>
