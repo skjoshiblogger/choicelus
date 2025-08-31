@@ -16,15 +16,15 @@ import Link from 'next/link';
 
 const notifications = [
     {
-        title: "New Order #ORD005",
-        description: "A new order has been placed by James Jones.",
-        link: "/orders/ORD005",
+        title: "New Task: Follow up with Distributor",
+        description: "MD assigned a new task to you.",
+        link: "/tasks/1",
         icon: <PlusCircle className="h-4 w-4 text-green-500" />,
     },
     {
-        title: "Task Reply in 'Follow up'",
-        description: "Super Admin replied to your comment.",
-        link: "/tasks/1",
+        title: "Task Reply in 'Collect payment'",
+        description: "Rohan Verma replied to your comment.",
+        link: "/tasks/2",
         icon: <MessageSquare className="h-4 w-4 text-blue-500" />,
     },
     {
@@ -72,7 +72,7 @@ export function Header() {
                 <Button variant="ghost" size="icon" className="rounded-full">
                   <Avatar className="h-8 w-8">
                     <AvatarImage src="https://picsum.photos/100" alt="Admin" data-ai-hint="user avatar" />
-                    <AvatarFallback>SA</AvatarFallback>
+                    <AvatarFallback>MD</AvatarFallback>
                   </Avatar>
                 </Button>
               </DropdownMenuTrigger>

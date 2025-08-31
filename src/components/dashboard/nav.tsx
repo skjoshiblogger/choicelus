@@ -1,3 +1,4 @@
+
 "use client"
 
 import { usePathname } from 'next/navigation';
@@ -56,7 +57,7 @@ export function Nav() {
             <SidebarMenuItem key={link.href}>
               <SidebarMenuButton
                 asChild
-                isActive={pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href))}
+                isActive={pathname.startsWith(link.href) && (link.href === '/' ? pathname === '/' : true)}
                 tooltip={link.label}
               >
                 <Link href={link.href}>
@@ -83,10 +84,10 @@ export function Nav() {
             <div className="flex items-center gap-3">
               <Avatar className="h-8 w-8">
                 <AvatarImage src="https://picsum.photos/100" alt="Admin" data-ai-hint="user avatar" />
-                <AvatarFallback>SA</AvatarFallback>
+                <AvatarFallback>MD</AvatarFallback>
               </Avatar>
               <div className="flex flex-col">
-                <span className="text-sm font-semibold text-sidebar-foreground">Super Admin</span>
+                <span className="text-sm font-semibold text-sidebar-foreground">MD</span>
               </div>
             </div>
             <Button variant="ghost" size="icon" className="h-8 w-8">
