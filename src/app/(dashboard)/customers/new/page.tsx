@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from 'next/navigation'
 
 
@@ -26,7 +26,30 @@ const asms = [
 export default function NewCustomerPage() {
   const [customerType, setCustomerType] = useState('');
   const [assignAsm, setAssignAsm] = useState(true);
+  const [location, setLocation] = useState('');
   const router = useRouter();
+
+  useEffect(() => {
+    if (customerType === 'Retailer') {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    const mapsUrl = `https://www.google.com/maps?q=${latitude},${longitude}&z=18`;
+                    setLocation(mapsUrl);
+                },
+                (error) => {
+                    console.error("Error getting location: ", error);
+                    alert("Could not fetch location. Please ensure location services are enabled.");
+                }
+            );
+        } else {
+            alert("Geolocation is not supported by this browser.");
+        }
+    } else {
+        setLocation('');
+    }
+  }, [customerType]);
 
   const getParentType = (type: string) => {
     switch (type) {
@@ -139,7 +162,7 @@ export default function NewCustomerPage() {
                             )}
                             <div className="space-y-2 md:col-span-2">
                                 <Label htmlFor="address">Address</Label>
-                                <Textarea id="address" placeholder="Enter full address" required />
+                                <Textarea id="address" placeholder="Enter full address" required value={location} readOnly={customerType === 'Retailer'} />
                             </div>
                         </CardContent>
                     </Card>
