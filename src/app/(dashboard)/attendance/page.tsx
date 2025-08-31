@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { PlusCircle, User, Calendar as CalendarIcon } from "lucide-react";
+import { PlusCircle, User, Calendar as CalendarIcon, Building, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState, useMemo } from "react";
@@ -21,6 +21,9 @@ const attendanceData = [
     { id: '3', user: 'Priya Singh', role: 'Salesman', date: '2024-07-28', customer: 'City Wholesalers', location: 'Bangalore, KA', startTime: '10:00 AM', endTime: '05:45 PM', notes: 'Secured new orders from 5 new retailers.' },
     { id: '4', user: 'Anjali Sharma', role: 'ASM', date: '2024-07-27', customer: 'Statewide Supplies (SS)', location: 'Pune, MH', startTime: '08:55 AM', endTime: '04:50 PM', notes: 'Reviewed stock levels.' },
     { id: '5', user: 'Rohan Verma', role: 'SO', date: '2024-06-15', customer: 'Regional Traders', location: 'Ahmedabad, GJ', startTime: '09:15 AM', endTime: '05:30 PM', notes: 'Onboarded 2 new distributors.' },
+    { id: '6', user: 'Vikram Mehta', role: 'SO', date: '2024-07-29', customer: 'City Wholesalers', location: 'Jaipur, RJ', startTime: '09:05 AM', endTime: '05:55 PM', notes: 'Market visit.' },
+    { id: '7', user: 'Meera Desai', role: 'Salesman', date: '2024-07-29', customer: 'Regional Traders', location: 'Surat, GJ', startTime: '10:15 AM', endTime: '06:00 PM', notes: 'Collected payments.' },
+
 ];
 
 function DatePickerWithRange({
@@ -71,14 +74,27 @@ function DatePickerWithRange({
 }
 
 export default function AttendancePage() {
-    const [roleFilter, setRoleFilter] = useState('all');
-    const [userFilter, setUserFilter] = useState('all');
-    const [dateRange, setDateRange] = useState<DateRange | undefined>({
+    const defaultDateRange = {
         from: new Date(new Date().setMonth(new Date().getMonth() - 1)),
         to: new Date(),
-    });
+    };
+    
+    const [roleFilter, setRoleFilter] = useState('all');
+    const [userFilter, setUserFilter] = useState('all');
+    const [distributorFilter, setDistributorFilter] = useState('all');
+    const [dateRange, setDateRange] = useState<DateRange | undefined>(defaultDateRange);
 
-    const uniqueUsers = useMemo(() => ['all', ...Array.from(new Set(attendanceData.map(a => a.user)))], []);
+    const uniqueUsers = useMemo(() => {
+        const users = attendanceData
+            .filter(item => roleFilter === 'all' || item.role.toLowerCase() === roleFilter)
+            .map(a => a.user);
+        return ['all', ...Array.from(new Set(users))];
+    }, [roleFilter]);
+
+     const uniqueDistributors = useMemo(() => {
+        const distributors = attendanceData.map(a => a.customer.split(' (')[0]);
+        return ['all', ...Array.from(new Set(distributors))];
+    }, []);
     
     const filteredData = useMemo(() => {
         return attendanceData.filter(item => {
@@ -92,11 +108,24 @@ export default function AttendancePage() {
             return (
                 (roleFilter === 'all' || item.role.toLowerCase() === roleFilter) &&
                 (userFilter === 'all' || item.user === userFilter) &&
+                (distributorFilter === 'all' || item.customer.startsWith(distributorFilter)) &&
                 (!fromDate || itemDate >= fromDate) &&
                 (!toDate || itemDate <= toDate)
             );
         });
-    }, [roleFilter, userFilter, dateRange]);
+    }, [roleFilter, userFilter, dateRange, distributorFilter]);
+
+    const handleRoleChange = (role: string) => {
+        setRoleFilter(role);
+        setUserFilter('all'); // Reset user filter when role changes
+    }
+    
+    const handleClearFilters = () => {
+        setRoleFilter('all');
+        setUserFilter('all');
+        setDistributorFilter('all');
+        setDateRange(defaultDateRange);
+    }
 
 
     return (
@@ -115,9 +144,9 @@ export default function AttendancePage() {
         <Card>
             <CardHeader>
                 <CardTitle>Filter Records</CardTitle>
-                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-4">
+                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4">
                     <DatePickerWithRange date={dateRange} setDate={setDateRange} />
-                    <Select value={roleFilter} onValueChange={setRoleFilter}>
+                    <Select value={roleFilter} onValueChange={handleRoleChange}>
                         <SelectTrigger>
                             <User className="h-3.5 w-3.5 mr-2" />
                             <SelectValue placeholder="Filter by Role" />
@@ -138,6 +167,20 @@ export default function AttendancePage() {
                              {uniqueUsers.map(u => <SelectItem key={u} value={u}>{u === 'all' ? 'All Users' : u}</SelectItem>)}
                         </SelectContent>
                     </Select>
+                     <Select value={distributorFilter} onValueChange={setDistributorFilter}>
+                        <SelectTrigger>
+                            <Building className="h-3.5 w-3.5 mr-2" />
+                            <SelectValue placeholder="Filter by Distributor" />
+                        </SelectTrigger>
+                        <SelectContent>
+                             {uniqueDistributors.map(d => <SelectItem key={d} value={d}>{d === 'all' ? 'All Customers' : d}</SelectItem>)}
+                        </SelectContent>
+                    </Select>
+                 </div>
+                 <div className="pt-2">
+                    <Button variant="ghost" onClick={handleClearFilters}>
+                        <RotateCcw className="mr-2 h-4 w-4" /> Clear Filters
+                    </Button>
                  </div>
             </CardHeader>
             <CardContent>
