@@ -1,0 +1,94 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  partyName   String
+  email       String   @unique
+  password    String
+  role        String
+  mobile      String
+  address     String
+  gst         String?
+  status      String   @default("Pending") // Pending, Approved, Rejected
+  assignedTo  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Product {
+  id        String    @id @default(cuid())
+  name      String
+  packing   String
+  variants  Json
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  customerName    String
+  customerType    String
+  salesmanName    String
+  items           Json
+  total           Float
+  status          String      @default("Pending") // Pending, Booked, Dispatched, Delivered, Cancelled
+  orderMethod     String?
+  totalBags       Int?
+  transportName   String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  packType        String?
+  location        String?
+}
+
+model Attendance {
+  id              String      @id @default(cuid())
+  userId          String
+  customerName    String
+  visitType       String?
+  marketDetails   String?
+  location        String
+  startTime       DateTime
+  endTime         DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model Task {
+  id              String      @id @default(cuid())
+  title           String
+  description     String?
+  assigneeId      String
+  creatorId       String
+  status          String      @default("Open") // Open, In Progress, On Hold, Completed
+  priority        String      @default("Medium") // Low, Medium, High
+  category        String
+  dueDate         DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  comments        Json?
+}
+
+model Customer {
+  id              String    @id @default(cuid())
+  partyName       String
+  type            String
+  contactPerson   String
+  mobile          String
+  assignedTo      String?
+  status          String
+  address         String
+  gst             String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
