@@ -35,12 +35,9 @@ import {
 
 function DatePickerWithRange({
   className,
-}: React.HTMLAttributes<HTMLDivElement>) {
-  const [date, setDate] = React.useState<DateRange | undefined>({
-    from: new Date(),
-    to: addDays(new Date(), 7),
-  })
-
+  date,
+  setDate,
+}: React.HTMLAttributes<HTMLDivElement> & { date: DateRange | undefined, setDate: (date: DateRange | undefined) => void}) {
   return (
     <div className={cn("grid gap-2", className)}>
       <Popover>
@@ -84,16 +81,25 @@ function DatePickerWithRange({
 }
 
 const reportData = [
-  { id: 1, name: 'Salesman John', area: 'Area 1 (ASM)', role: 'Salesman', sales: '₹12,500', target: '₹15,000', achievement: '83.33%' },
-  { id: 2, name: 'Salesman Doe', area: 'Area 1 (ASM)', role: 'Salesman', sales: '₹15,000', target: '₹15,000', achievement: '100%' },
-  { id: 3, name: 'SO - North', area: 'Area 1 (ASM)', role: 'SO', sales: '₹55,000', target: '₹60,000', achievement: '91.67%' },
-  { id: 4, name: 'Area 1 (ASM)', area: 'Region A', role: 'ASM', sales: '₹250,000', target: '₹275,000', achievement: '90.91%' },
-  { id: 5, name: 'Salesman Jane', area: 'Area 2 (ASM)', role: 'Salesman', sales: '₹10,200', target: '₹14,000', achievement: '72.86%' },
+  { id: 1, name: 'Salesman John', area: 'Area 1 (ASM)', role: 'Salesman', sales: '₹12,500', target: '₹15,000', achievement: '83.33%', date: '2023-10-01' },
+  { id: 2, name: 'Salesman Doe', area: 'Area 1 (ASM)', role: 'Salesman', sales: '₹15,000', target: '₹15,000', achievement: '100%', date: '2023-10-05' },
+  { id: 3, name: 'SO - North', area: 'Area 1 (ASM)', role: 'SO', sales: '₹55,000', target: '₹60,000', achievement: '91.67%', date: '2023-10-10' },
+  { id: 4, name: 'Area 1 (ASM)', area: 'Region A', role: 'ASM', sales: '₹250,000', target: '₹275,000', achievement: '90.91%', date: '2023-10-15' },
+  { id: 5, name: 'Salesman Jane', area: 'Area 2 (ASM)', role: 'Salesman', sales: '₹10,200', target: '₹14,000', achievement: '72.86%', date: '2023-10-20' },
 ]
 
 
 export default function ReportsPage() {
     const router = useRouter();
+    const [asm, setAsm] = React.useState<string>("");
+    const [so, setSo] = React.useState<string>("");
+    const [salesman, setSalesman] = React.useState<string>("");
+    const [date, setDate] = React.useState<DateRange | undefined>({
+        from: new Date(2023, 9, 1),
+        to: addDays(new Date(2023, 9, 20), 7),
+    });
+    const [filteredData, setFilteredData] = React.useState(reportData);
+
 
     const handleUserClick = (item: typeof reportData[0]) => {
         console.log("Navigating to details for user:", item.name);
@@ -107,6 +113,30 @@ export default function ReportsPage() {
         console.log("Navigating to sales data for:", item.name);
         router.push(`/reports`);
     }
+
+    const handleApplyFilters = () => {
+        let data = reportData;
+        if (asm) {
+            data = data.filter(item => item.area === asm);
+        }
+        if (so) {
+            data = data.filter(item => item.name === so);
+        }
+        if (salesman) {
+            data = data.filter(item => item.name === salesman);
+        }
+        if (date?.from && date?.to) {
+            data = data.filter(item => {
+                const itemDate = new Date(item.date);
+                return itemDate >= date.from! && itemDate <= date.to!;
+            });
+        }
+        setFilteredData(data);
+    };
+
+    const uniqueAsms = [...new Set(reportData.map(item => item.area))];
+    const uniqueSos = [...new Set(reportData.filter(item => item.role === 'SO').map(item => item.name))];
+    const uniqueSalesmen = [...new Set(reportData.filter(item => item.role === 'Salesman').map(item => item.name))];
     
     return (
         <div className="flex flex-col gap-4">
@@ -118,36 +148,38 @@ export default function ReportsPage() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <div className="flex flex-wrap items-center gap-4">
-                        <Select>
+                        <Select onValueChange={setAsm} value={asm}>
                             <SelectTrigger className="w-[180px]">
                                 <SelectValue placeholder="Filter by ASM" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="asm1">Area 1 (ASM)</SelectItem>
-                                <SelectItem value="asm2">Area 2 (ASM)</SelectItem>
+                                {uniqueAsms.map(area => (
+                                   <SelectItem key={area} value={area}>{area}</SelectItem>
+                                ))}
                             </SelectContent>
                         </Select>
-                        <Select>
+                        <Select onValueChange={setSo} value={so}>
                             <SelectTrigger className="w-[180px]">
                                 <SelectValue placeholder="Filter by SO" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="so-north">SO - North</SelectItem>
-                                <SelectItem value="so-south">SO - South</SelectItem>
+                               {uniqueSos.map(name => (
+                                   <SelectItem key={name} value={name}>{name}</SelectItem>
+                               ))}
                             </SelectContent>
                         </Select>
-                        <Select>
+                        <Select onValueChange={setSalesman} value={salesman}>
                             <SelectTrigger className="w-[180px]">
                                 <SelectValue placeholder="Filter by Salesman" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="john">Salesman John</SelectItem>
-                                <SelectItem value="doe">Salesman Doe</SelectItem>
-                                <SelectItem value="jane">Salesman Jane</SelectItem>
+                               {uniqueSalesmen.map(name => (
+                                   <SelectItem key={name} value={name}>{name}</SelectItem>
+                               ))}
                             </SelectContent>
                         </Select>
-                        <DatePickerWithRange />
-                         <Button>Apply Filters</Button>
+                        <DatePickerWithRange date={date} setDate={setDate} />
+                         <Button onClick={handleApplyFilters}>Apply Filters</Button>
                     </div>
 
                     <Table>
@@ -162,7 +194,7 @@ export default function ReportsPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {reportData.map(item => (
+                            {filteredData.map(item => (
                                 <TableRow key={item.id}>
                                     <TableCell onClick={() => handleUserClick(item)} className="cursor-pointer hover:underline">{item.name}</TableCell>
                                     <TableCell onClick={() => handleUserClick(item)} className="cursor-pointer hover:underline">{item.role}</TableCell>
