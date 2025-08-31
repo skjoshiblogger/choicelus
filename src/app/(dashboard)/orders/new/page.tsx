@@ -67,6 +67,7 @@ const customers = {
 };
 
 const userRoles = {
+  'admin': ['C&F', 'Super Stockist', 'Distributor', 'Retailer'],
   'asm': ['C&F', 'Super Stockist', 'Distributor'],
   'so': ['Distributor'],
   'salesman': ['Retailer']
@@ -97,7 +98,7 @@ type OrderItem = {
 }
 
 // A simplified user role for demonstration
-const currentUserRole = 'salesman'; // can be 'asm', 'so', or 'salesman'
+const currentUserRole = 'admin'; // can be 'admin', 'asm', 'so', or 'salesman'
 
 export default function NewOrderPage() {
   const router = useRouter();
