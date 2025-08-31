@@ -21,12 +21,24 @@ import {
   Clock,
   UserCircle,
   BarChart,
+  Upload,
+  Trash2
 } from 'lucide-react';
 import Link from 'next/link';
 import { WeeklyOrdersChart } from '@/components/dashboard/weekly-orders-chart';
 import { TopProducts } from '@/components/dashboard/top-products';
 import { SystemOverview } from '@/components/dashboard/system-overview';
-
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
 const kpiData = [
     { title: 'Total Sales', value: '₹125,430', icon: DollarSign, color: 'text-green-500', href: '/reports' },
@@ -50,12 +62,20 @@ const quickActions = [
 ];
 
 export default function DashboardPage() {
+    
+  const handleClearData = () => {
+    // In a real app, this would trigger an API call to a secure endpoint
+    console.log("Clearing all mock data...");
+    alert("All mock data has been cleared. This is a simulation.");
+    window.location.reload();
+  };
+
   return (
     <div className="flex flex-col gap-8">
       <div className="flex justify-between items-start">
         <div>
             <h1 className="text-3xl font-bold tracking-tight">OrderFlow Admin Dashboard</h1>
-            <p className="text-muted-foreground">Welcome back, Admin User!</p>
+            <p className="text-muted-foreground">Welcome back, MD!</p>
         </div>
         <Button variant="outline" className="hidden sm:flex">
             {new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
@@ -77,30 +97,53 @@ export default function DashboardPage() {
             </Link>
         ))}
       </div>
-
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
-          <CardHeader>
-            <CardTitle>Recent Activity</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-6">
-                {recentActivity.map((activity, index) => (
-                    <Link href={activity.href} key={index} className="flex items-center gap-4 hover:bg-muted/50 -m-3 p-3 rounded-lg cursor-pointer transition-colors">
-                        <div className={`p-2 bg-muted rounded-full ${activity.iconColor}`}>
-                           <activity.icon className="h-5 w-5 text-current" />
-                        </div>
-                        <div className="flex-1">
-                            <p className="font-medium">{activity.text}</p>
-                            <p className="text-sm text-muted-foreground">{activity.subtext}</p>
-                        </div>
-                        <p className="text-sm text-muted-foreground">{activity.time}</p>
-                    </Link>
-                ))}
-            </div>
+        
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader><CardTitle>Data Management</CardTitle></CardHeader>
+          <CardContent className="grid grid-cols-2 gap-4">
+              <Link href="/distributors.csv" download>
+                <Button variant="outline" className="w-full"><Upload className="mr-2"/> Download Distributor Template</Button>
+              </Link>
+               <label className="w-full">
+                <div className="w-full inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 cursor-pointer">
+                    <Upload className="mr-2"/> Upload Distributors
+                </div>
+                <input type="file" accept=".csv" className="hidden" />
+              </label>
+              <Link href="/products.csv" download>
+                <Button variant="outline" className="w-full"><Upload className="mr-2"/> Download Product Template</Button>
+              </Link>
+               <label className="w-full">
+                <div className="w-full inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2 cursor-pointer">
+                    <Upload className="mr-2"/> Upload Products
+                </div>
+                <input type="file" accept=".csv" className="hidden" />
+              </label>
+               <div className="col-span-2">
+                 <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="destructive" className="w-full">
+                            <Trash2 className="mr-2 h-4 w-4" /> Clear All Mock Data
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                This action cannot be undone. This will permanently delete all mock data from the application. This is a simulated action.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleClearData}>Continue</AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+               </div>
           </CardContent>
         </Card>
-        <Card className="lg:col-span-2">
+         <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle>Quick Actions</CardTitle>
           </CardHeader>

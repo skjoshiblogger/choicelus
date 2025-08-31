@@ -1,0 +1,3 @@
+id,partyName,type,contactPerson,mobile,assignedTo,status,address,gst
+choice-dbr-003,"New City Traders",Distributor,"Ravi Kumar","9876543211","choice-ss-001",Active,"101 Market Lane, Mumbai","27AAAAA0000A1Z5"
+choice-dbr-004,"Super Supplies",Distributor,"Sunita Singh","8765432101","choice-ss-002",Active,"202 Commerce St, Delhi","07BBBBB0000B1Z6"

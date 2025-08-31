@@ -31,7 +31,7 @@ export function WeeklyOrdersChart() {
         <ChartContainer config={{
             orders: {
                 label: "Orders",
-                color: "hsl(var(--primary))",
+                color: "hsl(var(--chart-1))",
             }
         }} className="h-[200px] w-full">
             <BarChart data={data} layout="vertical" margin={{ left: -20, right: 20 }}>

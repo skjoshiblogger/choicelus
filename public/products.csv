@@ -1,0 +1,4 @@
+id,name,packing,variant_name,price_cnf,price_ss,price_dist,price_ret
+prod008,"Turmeric Powder",180,"100gm",12.00,13.00,14.00,15.00
+prod008,"Turmeric Powder",180,"250gm",28.00,30.00,32.00,35.00
+prod009,"Coriander Powder",180,"100gm",10.00,11.00,12.00,13.00
