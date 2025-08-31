@@ -43,7 +43,6 @@ export default function LoginPage() {
                             <tspan fill="#337ab7" fontSize="40" dy="-2">+</tspan>
                           </text>
                         </svg>
-                        <h1 className="text-2xl font-bold text-foreground">Choice+</h1>
                     </div>
                     <CardTitle className="text-2xl">Login</CardTitle>
                     <CardDescription>Enter your credentials to access your account.</CardDescription>

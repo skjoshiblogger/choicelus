@@ -45,7 +45,7 @@ export function Nav() {
   return (
     <>
       <SidebarHeader>
-        <div className="flex items-center gap-3 p-2">
+        <div className="flex items-center justify-center gap-3 p-2">
             <svg
               className="w-10 h-10"
               viewBox="0 0 200 40"
@@ -58,7 +58,7 @@ export function Nav() {
                 <tspan fill="#337ab7" fontSize="40" dy="-2">+</tspan>
               </text>
             </svg>
-            <h1 className="text-xl font-bold text-sidebar-foreground">Choice+</h1>
+            <span className="sr-only">Choice+</span>
         </div>
       </SidebarHeader>
       <SidebarContent className="p-2">
