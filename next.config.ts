@@ -1,6 +1,8 @@
+
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
+  basePath: '/order',
   /* config options here */
   typescript: {
     ignoreBuildErrors: true,
