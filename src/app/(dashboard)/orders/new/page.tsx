@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -29,23 +28,20 @@ const products = [
   {
     name: 'Aromatic Bliss Coffee Beans',
     variants: [
-      { name: '250gm', price: 15.99 },
-      { name: '500gm', price: 28.99 },
-      { name: '1kg', price: 54.99 }
+      { name: '250gm', prices: { ret: 15.99, dist: 14.00, ss: 13.50, cnf: 12.00 } },
+      { name: '500gm', prices: { ret: 28.99, dist: 26.00, ss: 24.00, cnf: 22.00 } },
+      { name: '1kg', prices: { ret: 54.99, dist: 50.00, ss: 45.00, cnf: 40.00 } }
     ],
   },
   {
     name: 'Sunrise Citrus Tea',
     variants: [
-      { name: '50 bags', price: 8.49 },
-      { name: '100 bags', price: 15.49 }
+      { name: '50 bags', prices: { ret: 8.49, dist: 7.50, ss: 7.00, cnf: 6.00 } },
+      { name: '100 bags', prices: { ret: 15.49, dist: 14.00, ss: 12.50, cnf: 11.00 } }
     ],
   },
-  { name: 'Spicy Chili Oil', variants: [{ name: '150ml', price: 9.99 }] },
-  { name: 'Extra Virgin Olive Oil', variants: [{ name: '500ml', price: 18.25 }, { name: '750ml', price: 25.50 }] },
-  { name: 'Meat Masala', variants: [{ name: '10 mrp - 50 gm', price: 10 }, { name: '100gm', price: 20 }] },
-  { name: 'Garam Masala', variants: [{ name: '10 mrp - 50 gm', price: 10 }, { name: '100gm', price: 20 }] },
-  { name: 'Shambhar Masala', variants: [{ name: '100gm', price: 12 }] },
+  { name: 'Spicy Chili Oil', variants: [{ name: '150ml', prices: { ret: 9.99, dist: 9.00, ss: 8.50, cnf: 8.00 } }] },
+  { name: 'Meat Masala', variants: [{ name: '100gm', prices: { ret: 20.00, dist: 18.00, ss: 16.00, cnf: 14.00 } }] },
 ];
 
 const customers = {
@@ -79,13 +75,9 @@ const mockOrders = [
         customer: 'City Wholesalers',
         customerType: 'Distributor',
         salesman: 'John Doe',
-        orderThrough: 'Phone',
-        packType: 'Standard',
-        location: 'New York, NY',
-        specialNote: 'Fragile items, handle with care.',
         items: [
-            { product: 'Aromatic Bliss Coffee Beans', variant: '250gm', quantity: 2, price: 15.99 },
-            { product: 'Sunrise Citrus Tea', variant: '50 bags', quantity: 1, price: 8.49 },
+            { product: 'Aromatic Bliss Coffee Beans', variant: '250gm', quantity: 2, price: 14.00 },
+            { product: 'Sunrise Citrus Tea', variant: '50 bags', quantity: 1, price: 7.50 },
         ]
     },
 ];
@@ -96,6 +88,13 @@ type OrderItem = {
     quantity: number;
     price: number;
 }
+
+const customerTypeToPriceKey = {
+    'C&F': 'cnf',
+    'Super Stockist': 'ss',
+    'Distributor': 'dist',
+    'Retailer': 'ret',
+};
 
 // A simplified user role for demonstration
 const currentUserRole = 'admin'; // can be 'admin', 'asm', 'so', or 'salesman'
@@ -156,7 +155,6 @@ export default function NewOrderPage() {
     const currentItem = newItems[index];
 
     if (field === 'product') {
-        const product = products.find(p => p.name === value);
         currentItem.product = value as string;
         currentItem.variant = '';
         currentItem.price = 0;
@@ -164,7 +162,8 @@ export default function NewOrderPage() {
         const product = products.find(p => p.name === currentItem.product);
         const variant = product?.variants.find(v => v.name === value);
         currentItem.variant = value as string;
-        currentItem.price = variant?.price || 0;
+        const priceKey = customerTypeToPriceKey[orderType as keyof typeof customerTypeToPriceKey] || 'ret';
+        currentItem.price = variant?.prices[priceKey as keyof typeof variant.prices] || 0;
     } else if (field === 'quantity') {
         currentItem.quantity = Number(value) >= 1 ? Number(value) : 1;
     }
@@ -184,7 +183,6 @@ export default function NewOrderPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     console.log("Order Submitted", { orderType, selectedCustomer, orderItems, total });
-    // In a real app, you would have a success toast/message here
     router.push('/orders');
   };
 
@@ -233,7 +231,8 @@ export default function NewOrderPage() {
           if (orderType === 'Retailer') {
               setSelectedDistributor(id);
           } else {
-              setSelectedCustomer(id);
+              const customer = customerList.find(c => c.id === id);
+              setSelectedCustomer(customer?.name || '');
               setStep(3);
           }
       };
@@ -244,7 +243,11 @@ export default function NewOrderPage() {
             <>
                 <div className="space-y-2">
                     <Label>Select Retailer</Label>
-                    <Select onValueChange={(id) => { setSelectedCustomer(id); setStep(3); }} required>
+                    <Select onValueChange={(id) => { 
+                        const customer = retailersForDistributor.find(c => c.id === id);
+                        setSelectedCustomer(customer?.name || '');
+                        setStep(3); 
+                    }} required>
                         <SelectTrigger><SelectValue placeholder="Select Retailer" /></SelectTrigger>
                         <SelectContent>
                             {retailersForDistributor.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
@@ -304,7 +307,7 @@ export default function NewOrderPage() {
         <Card>
             <CardHeader>
                 <CardTitle>{isEditMode ? "Edit Order" : `New Order for ${selectedCustomer}`}</CardTitle>
-                <CardDescription>Fill in the details to create the order.</CardDescription>
+                <CardDescription>Fill in the details to create the order. Prices are set for the <strong>{orderType}</strong> level.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
                 <div className="grid md:grid-cols-2 gap-6">
@@ -404,7 +407,7 @@ export default function NewOrderPage() {
   return (
     <div className="flex flex-col gap-4 max-w-4xl mx-auto">
         <div className="flex items-center gap-4">
-            {step > 1 && (
+            {(step > 1 || isEditMode) && (
                 <Button variant="outline" size="icon" onClick={handleBack}>
                     <ArrowLeft className="h-4 w-4" />
                 </Button>

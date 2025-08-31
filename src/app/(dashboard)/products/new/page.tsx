@@ -21,12 +21,23 @@ const availableVariants = [
     '100gm'
 ];
 
+type Variant = {
+    name: string;
+    prices: {
+        cnf: string;
+        ss: string;
+        dist: string;
+        ret: string;
+    };
+    isCustom: boolean;
+}
+
 export default function NewProductPage() {
   const router = useRouter();
-  const [variants, setVariants] = useState([{ name: '', mrp: '', isCustom: false }]);
+  const [variants, setVariants] = useState<Variant[]>([{ name: '', prices: { cnf: '', ss: '', dist: '', ret: '' }, isCustom: false }]);
 
   const handleAddVariant = () => {
-    setVariants([...variants, { name: '', mrp: '', isCustom: false }]);
+    setVariants([...variants, { name: '', prices: { cnf: '', ss: '', dist: '', ret: '' }, isCustom: false }]);
   };
 
   const handleRemoveVariant = (index: number) => {
@@ -34,12 +45,18 @@ export default function NewProductPage() {
     setVariants(newVariants);
   };
 
-  const handleVariantChange = (index: number, field: 'name' | 'mrp', value: string) => {
+  const handleVariantChange = (index: number, field: 'name' | 'cnf' | 'ss' | 'dist' | 'ret' , value: string) => {
     const newVariants = [...variants];
-    newVariants[index][field] = value;
-    if (field === 'name' && value === 'custom') {
-        newVariants[index].isCustom = true;
-        newVariants[index].name = '';
+    if (field === 'name') {
+        if (value === 'custom') {
+            newVariants[index].isCustom = true;
+            newVariants[index].name = '';
+        } else {
+            newVariants[index].isCustom = false;
+            newVariants[index].name = value;
+        }
+    } else {
+        newVariants[index].prices[field] = value;
     }
     setVariants(newVariants);
   };
@@ -74,46 +91,55 @@ export default function NewProductPage() {
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="packing">Packing Details</Label>
-                                <Input id="packing" placeholder="e.g., 180" type="number" required />
+                                <Input id="packing" placeholder="e.g., '180 pcs in a cartoon'" required />
                             </div>
                             <div className="space-y-4">
-                                <Label>Variants</Label>
+                                <Label className="text-lg font-semibold">Variants & Pricing</Label>
                                 {variants.map((variant, index) => (
-                                    <div key={index} className="flex items-end gap-4">
-                                        <div className="grid gap-2 flex-1">
-                                            <Label htmlFor={`variant-name-${index}`} className="text-xs">Variant Name</Label>
-                                            {variant.isCustom ? (
-                                                <Input
-                                                    id={`variant-name-${index}`}
-                                                    placeholder="Enter custom variant"
-                                                    value={variant.name}
-                                                    onChange={(e) => handleCustomVariantChange(index, e.target.value)}
-                                                    required
-                                                />
-                                            ) : (
-                                                <Select onValueChange={(value) => handleVariantChange(index, 'name', value)} value={variant.name} required>
-                                                    <SelectTrigger><SelectValue placeholder="Select Variant" /></SelectTrigger>
-                                                    <SelectContent>
-                                                        {availableVariants.map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}
-                                                        <SelectItem value="custom">Add Custom Variant</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
-                                            )}
+                                    <div key={index} className="p-4 border rounded-lg space-y-4">
+                                        <div className="flex items-end gap-4">
+                                            <div className="grid gap-2 flex-1">
+                                                <Label htmlFor={`variant-name-${index}`} className="text-xs">Variant Name</Label>
+                                                {variant.isCustom ? (
+                                                    <Input
+                                                        id={`variant-name-${index}`}
+                                                        placeholder="Enter custom variant"
+                                                        value={variant.name}
+                                                        onChange={(e) => handleCustomVariantChange(index, e.target.value)}
+                                                        required
+                                                    />
+                                                ) : (
+                                                    <Select onValueChange={(value) => handleVariantChange(index, 'name', value)} value={variant.name} required>
+                                                        <SelectTrigger><SelectValue placeholder="Select Variant" /></SelectTrigger>
+                                                        <SelectContent>
+                                                            {availableVariants.map(v => <SelectItem key={v} value={v}>{v}</SelectItem>)}
+                                                            <SelectItem value="custom">Add Custom Variant</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                )}
+                                            </div>
+                                            <Button type="button" variant="destructive" size="icon" onClick={() => handleRemoveVariant(index)} disabled={variants.length === 1}>
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
                                         </div>
-                                        <div className="grid gap-2 flex-1">
-                                             <Label htmlFor={`variant-mrp-${index}`} className="text-xs">MRP (₹)</Label>
-                                            <Input
-                                                id={`variant-mrp-${index}`}
-                                                type="number"
-                                                placeholder="e.g., 20.00"
-                                                value={variant.mrp}
-                                                onChange={(e) => handleVariantChange(index, 'mrp', e.target.value)}
-                                                required
-                                            />
+                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                            <div className="grid gap-2">
+                                                <Label htmlFor={`variant-price-cnf-${index}`} className="text-xs">C&F Price (₹)</Label>
+                                                <Input id={`variant-price-cnf-${index}`} type="number" placeholder="0.00" value={variant.prices.cnf} onChange={(e) => handleVariantChange(index, 'cnf', e.target.value)} required />
+                                            </div>
+                                             <div className="grid gap-2">
+                                                <Label htmlFor={`variant-price-ss-${index}`} className="text-xs">Super Stockist Price (₹)</Label>
+                                                <Input id={`variant-price-ss-${index}`} type="number" placeholder="0.00" value={variant.prices.ss} onChange={(e) => handleVariantChange(index, 'ss', e.target.value)} required />
+                                            </div>
+                                            <div className="grid gap-2">
+                                                <Label htmlFor={`variant-price-dist-${index}`} className="text-xs">Distributor Price (₹)</Label>
+                                                <Input id={`variant-price-dist-${index}`} type="number" placeholder="0.00" value={variant.prices.dist} onChange={(e) => handleVariantChange(index, 'dist', e.target.value)} required />
+                                            </div>
+                                            <div className="grid gap-2">
+                                                <Label htmlFor={`variant-price-ret-${index}`} className="text-xs">Retailer Price (₹)</Label>
+                                                <Input id={`variant-price-ret-${index}`} type="number" placeholder="0.00" value={variant.prices.ret} onChange={(e) => handleVariantChange(index, 'ret', e.target.value)} required />
+                                            </div>
                                         </div>
-                                        <Button type="button" variant="destructive" size="icon" onClick={() => handleRemoveVariant(index)} disabled={variants.length === 1}>
-                                            <Trash2 className="h-4 w-4" />
-                                        </Button>
                                     </div>
                                 ))}
                                 <Button type="button" variant="outline" size="sm" onClick={handleAddVariant}>
