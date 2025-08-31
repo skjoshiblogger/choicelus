@@ -4,10 +4,13 @@
 import {
   Card,
   CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
 } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { PlusCircle, Search, Mail, Phone, CalendarDays, MoreVertical, Edit, Trash2, UserCheck } from "lucide-react"
+import { PlusCircle, Search, Mail, Phone, CalendarDays, MoreVertical, Edit, Trash2, UserCheck, Users, Briefcase } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,6 +36,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs"
 import { useState, useEffect, useMemo } from "react"
 import Link from "next/link"
 
@@ -99,6 +108,8 @@ const users = [
   },
 ];
 
+type User = typeof users[0];
+
 const roleColors: {[key: string]: 'default' | 'secondary' | 'destructive' | 'outline' | null | undefined } = {
     'ASM': 'destructive',
     'SO': 'secondary',
@@ -108,8 +119,9 @@ const roleColors: {[key: string]: 'default' | 'secondary' | 'destructive' | 'out
 
 export default function TeamPage() {
   const [open, setOpen] = useState(false)
-  const [selectedUser, setSelectedUser] = useState<(typeof users[0]) | null>(null)
+  const [selectedUser, setSelectedUser] = useState<User | null>(null)
   const [selectedRole, setSelectedRole] = useState('')
+  const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
     if (selectedUser) {
@@ -119,7 +131,7 @@ export default function TeamPage() {
     }
   }, [selectedUser]);
 
-  const handleEdit = (user: typeof users[0]) => {
+  const handleEdit = (user: User) => {
     setSelectedUser(user)
     setOpen(true)
   }
@@ -132,13 +144,35 @@ export default function TeamPage() {
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault()
     // Add submission logic here
+    console.log('Saving user...');
     setOpen(false)
     setSelectedUser(null)
   }
   
-  const asms = users.filter(u => u.role === 'ASM');
-  const sos = users.filter(u => u.role === 'SO');
-  const userMap = useMemo(() => new Map(users.map(u => [u.id, u])), []);
+  const allAsms = users.filter(u => u.role === 'ASM');
+  const allSos = users.filter(u => u.role === 'SO');
+  const allSalesmen = users.filter(u => u.role === 'Salesman');
+
+  const filteredUsers = useMemo(() => {
+    if (!searchTerm) return users;
+    return users.filter(u => u.name.toLowerCase().includes(searchTerm.toLowerCase()));
+  }, [searchTerm]);
+
+
+  const userHierarchy = useMemo(() => {
+    const asms = filteredUsers.filter(u => u.role === 'ASM');
+    const sos = filteredUsers.filter(u => u.role === 'SO');
+    const salesmen = filteredUsers.filter(u => u.role === 'Salesman');
+
+    return asms.map(asm => ({
+      ...asm,
+      team: sos.filter(so => so.assignedTo === asm.id).map(so => ({
+        ...so,
+        team: salesmen.filter(salesman => salesman.assignedTo === so.id)
+      }))
+    }));
+  }, [filteredUsers]);
+
 
   return (
     <>
@@ -152,65 +186,34 @@ export default function TeamPage() {
                 <PlusCircle className="mr-2 h-4 w-4" /> Add User
             </Button>
         </div>
-        <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-            <Input placeholder="Search users..." className="pl-10" />
+        <div className="flex items-center justify-between gap-4">
+            <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input placeholder="Search users by name..." className="pl-10" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+            </div>
         </div>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {users.map((user) => (
-            <Card key={user.id} className="relative">
-              <CardContent className="pt-6">
-                <div className="absolute top-2 right-2">
-                     <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                           <Button variant="ghost" size="icon" className="h-8 w-8">
-                            <MoreVertical className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => handleEdit(user)}>
-                                <Edit className="mr-2 h-4 w-4" /> Edit
-                            </DropdownMenuItem>
-                            <DropdownMenuItem className="text-destructive">
-                                <Trash2 className="mr-2 h-4 w-4" /> Delete
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                </div>
-                <div className="flex flex-col items-center gap-4 text-center">
-                    <Avatar className="h-20 w-20">
-                        <AvatarImage src={user.avatar} data-ai-hint="user avatar" />
-                        <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                    <div>
-                        <h3 className="text-lg font-semibold">{user.name}</h3>
-                         <Badge variant={roleColors[user.role]}>{user.role}</Badge>
-                    </div>
-                </div>
-                 <div className="mt-6 space-y-3">
-                    <div className="flex items-center gap-3 text-sm">
-                        <Mail className="h-4 w-4 text-muted-foreground" />
-                        <span>{user.email}</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-sm">
-                        <Phone className="h-4 w-4 text-muted-foreground" />
-                        <span>{user.mobile}</span>
-                    </div>
-                    <div className="flex items-center gap-3 text-sm">
-                        <CalendarDays className="h-4 w-4 text-muted-foreground" />
-                        <span>Joined on {new Date(user.joined).toLocaleDateString()}</span>
-                    </div>
-                     {user.assignedTo && userMap.has(user.assignedTo) && (
-                        <div className="flex items-center gap-3 text-sm pt-2 border-t border-dashed">
-                            <UserCheck className="h-4 w-4 text-muted-foreground" />
-                            <span>Assigned to <span className="font-semibold">{userMap.get(user.assignedTo)?.name}</span></span>
-                        </div>
-                     )}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        
+        <Tabs defaultValue="all">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="all">All</TabsTrigger>
+            <TabsTrigger value="asm">ASMs ({allAsms.length})</TabsTrigger>
+            <TabsTrigger value="so">SOs ({allSos.length})</TabsTrigger>
+            <TabsTrigger value="salesman">Salesmen ({allSalesmen.length})</TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="all" className="mt-4">
+            <TeamHierarchyView hierarchy={userHierarchy} onEdit={handleEdit} />
+          </TabsContent>
+          <TabsContent value="asm" className="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {allAsms.map(user => <UserCard key={user.id} user={user} onEdit={handleEdit} />)}
+          </TabsContent>
+          <TabsContent value="so" className="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {allSos.map(user => <UserCard key={user.id} user={user} onEdit={handleEdit} />)}
+          </TabsContent>
+          <TabsContent value="salesman" className="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {allSalesmen.map(user => <UserCard key={user.id} user={user} onEdit={handleEdit} />)}
+          </TabsContent>
+        </Tabs>
       </div>
       
       <Dialog open={open} onOpenChange={setOpen}>
@@ -257,7 +260,7 @@ export default function TeamPage() {
                       <SelectValue placeholder="Select an ASM" />
                     </SelectTrigger>
                     <SelectContent>
-                      {asms.map(asm => (
+                      {allAsms.map(asm => (
                         <SelectItem key={asm.id} value={asm.id}>{asm.name}</SelectItem>
                       ))}
                     </SelectContent>
@@ -273,7 +276,7 @@ export default function TeamPage() {
                       <SelectValue placeholder="Select an SO" />
                     </SelectTrigger>
                     <SelectContent>
-                      {sos.map(so => (
+                      {allSos.map(so => (
                         <SelectItem key={so.id} value={so.id}>{so.name}</SelectItem>
                       ))}
                     </SelectContent>
@@ -299,4 +302,176 @@ export default function TeamPage() {
       </Dialog>
     </>
   );
+}
+
+function TeamHierarchyView({ hierarchy, onEdit }: { hierarchy: any[], onEdit: (user: User) => void }) {
+    if (hierarchy.length === 0) {
+        return <div className="text-center text-muted-foreground py-10">No users found for the current search term.</div>
+    }
+    return (
+        <div className="space-y-6">
+            {hierarchy.map(asm => (
+                <Card key={asm.id} className="overflow-hidden">
+                    <CardHeader className="bg-muted/50 p-4 flex-row items-center justify-between">
+                         <div className="flex items-center gap-4">
+                            <Avatar className="h-12 w-12 border-2 border-white">
+                                <AvatarImage src={asm.avatar} data-ai-hint="user avatar" />
+                                <AvatarFallback>{asm.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <h3 className="text-lg font-semibold">{asm.name}</h3>
+                                <Badge variant={roleColors[asm.role]}>{asm.role}</Badge>
+                            </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                             <div className="text-right">
+                                <p className="text-sm font-medium flex items-center gap-2"><Users className="h-4 w-4 text-muted-foreground" /> {asm.team.length} SO(s)</p>
+                                <p className="text-sm font-medium flex items-center gap-2"><Briefcase className="h-4 w-4 text-muted-foreground" /> {asm.team.reduce((acc: number, so: any) => acc + so.team.length, 0)} Salesmen</p>
+                            </div>
+                            <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                    <MoreVertical className="h-4 w-4" />
+                                </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    <DropdownMenuItem onClick={() => onEdit(asm)}>
+                                        <Edit className="mr-2 h-4 w-4" /> Edit
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem className="text-destructive">
+                                        <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                    </DropdownMenuItem>
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="p-4 space-y-4">
+                        {asm.team.length > 0 ? asm.team.map((so: any) => (
+                            <Card key={so.id} className="bg-background">
+                                <CardHeader className="p-3 flex-row items-center justify-between">
+                                    <div className="flex items-center gap-3">
+                                        <Avatar className="h-10 w-10">
+                                            <AvatarImage src={so.avatar} data-ai-hint="user avatar" />
+                                            <AvatarFallback>{so.name.charAt(0)}</AvatarFallback>
+                                        </Avatar>
+                                        <div>
+                                            <h4 className="font-semibold">{so.name}</h4>
+                                            <Badge variant={roleColors[so.role]}>{so.role}</Badge>
+                                        </div>
+                                    </div>
+                                     <div className="flex items-center gap-2">
+                                        <p className="text-sm font-medium flex items-center gap-2"><Briefcase className="h-4 w-4 text-muted-foreground" /> {so.team.length} Salesmen</p>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                                                <MoreVertical className="h-4 w-4" />
+                                            </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end">
+                                                <DropdownMenuItem onClick={() => onEdit(so)}>
+                                                    <Edit className="mr-2 h-4 w-4" /> Edit
+                                                </DropdownMenuItem>
+                                                <DropdownMenuItem className="text-destructive">
+                                                    <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                                </DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                     </div>
+                                </CardHeader>
+                                {so.team.length > 0 && (
+                                    <CardContent className="p-3 pt-0 pl-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                                        {so.team.map((salesman: User) => (
+                                            <div key={salesman.id} className="flex items-center gap-3 p-2 rounded-md border">
+                                                 <Avatar className="h-8 w-8">
+                                                    <AvatarImage src={salesman.avatar} data-ai-hint="user avatar" />
+                                                    <AvatarFallback>{salesman.name.charAt(0)}</AvatarFallback>
+                                                </Avatar>
+                                                <div>
+                                                    <p className="text-sm font-semibold">{salesman.name}</p>
+                                                    <p className="text-xs text-muted-foreground">{salesman.role}</p>
+                                                </div>
+                                                <DropdownMenu>
+                                                    <DropdownMenuTrigger asChild>
+                                                    <Button variant="ghost" size="icon" className="h-7 w-7 ml-auto">
+                                                        <MoreVertical className="h-4 w-4" />
+                                                    </Button>
+                                                    </DropdownMenuTrigger>
+                                                    <DropdownMenuContent align="end">
+                                                        <DropdownMenuItem onClick={() => onEdit(salesman)}>
+                                                            <Edit className="mr-2 h-4 w-4" /> Edit
+                                                        </DropdownMenuItem>
+                                                        <DropdownMenuItem className="text-destructive">
+                                                            <Trash2 className="mr-2 h-4 w-4" /> Delete
+                                                        </DropdownMenuItem>
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
+                                            </div>
+                                        ))}
+                                    </CardContent>
+                                )}
+                            </Card>
+                        )) : <p className="text-sm text-muted-foreground p-4 text-center">No Sales Officers assigned to this ASM.</p>}
+                    </CardContent>
+                </Card>
+            ))}
+        </div>
+    )
+}
+
+function UserCard({ user, onEdit }: { user: User, onEdit: (user: User) => void }) {
+    const userMap = useMemo(() => new Map(users.map(u => [u.id, u])), []);
+    
+    return (
+        <Card key={user.id} className="relative">
+            <CardContent className="pt-6">
+            <div className="absolute top-2 right-2">
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <MoreVertical className="h-4 w-4" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem onClick={() => onEdit(user)}>
+                            <Edit className="mr-2 h-4 w-4" /> Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="text-destructive">
+                            <Trash2 className="mr-2 h-4 w-4" /> Delete
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </div>
+            <div className="flex flex-col items-center gap-4 text-center">
+                <Avatar className="h-20 w-20">
+                    <AvatarImage src={user.avatar} data-ai-hint="user avatar" />
+                    <AvatarFallback>{user.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+                <div>
+                    <h3 className="text-lg font-semibold">{user.name}</h3>
+                    <Badge variant={roleColors[user.role]}>{user.role}</Badge>
+                </div>
+            </div>
+                <div className="mt-6 space-y-3">
+                <div className="flex items-center gap-3 text-sm">
+                    <Mail className="h-4 w-4 text-muted-foreground" />
+                    <span>{user.email}</span>
+                </div>
+                <div className="flex items-center gap-3 text-sm">
+                    <Phone className="h-4 w-4 text-muted-foreground" />
+                    <span>{user.mobile}</span>
+                </div>
+                <div className="flex items-center gap-3 text-sm">
+                    <CalendarDays className="h-4 w-4 text-muted-foreground" />
+                    <span>Joined on {new Date(user.joined).toLocaleDateString()}</span>
+                </div>
+                {user.assignedTo && userMap.has(user.assignedTo) && (
+                    <div className="flex items-center gap-3 text-sm pt-2 border-t border-dashed">
+                        <UserCheck className="h-4 w-4 text-muted-foreground" />
+                        <span>Assigned to <span className="font-semibold">{userMap.get(user.assignedTo)?.name}</span></span>
+                    </div>
+                )}
+            </div>
+            </CardContent>
+        </Card>
+    );
 }
