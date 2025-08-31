@@ -105,33 +105,37 @@ export default function NewCustomerPage() {
                                     </Select>
                                 </div>
                             )}
-                            <div className="space-y-2 md:col-span-2">
-                                <Label htmlFor="assign-asm">Assign ASM</Label>
-                                <Select onValueChange={(value) => setAssignAsm(value === 'yes')}>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Assign an ASM?" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        <SelectItem value="yes">Yes, assign ASM</SelectItem>
-                                        <SelectItem value="no">No, add directly</SelectItem>
-                                    </SelectContent>
-                                </Select>
-                            </div>
+                             {customerType && customerType !== 'Retailer' && (
+                                <>
+                                    <div className="space-y-2 md:col-span-2">
+                                        <Label htmlFor="assign-asm">Assign ASM</Label>
+                                        <Select onValueChange={(value) => setAssignAsm(value === 'yes')} defaultValue="yes">
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Assign an ASM?" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="yes">Yes, assign ASM</SelectItem>
+                                                <SelectItem value="no">No, add directly</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
 
-                            {assignAsm && (
-                                <div className="space-y-2 md:col-span-2">
-                                    <Label htmlFor="asm">Area Sales Manager (ASM)</Label>
-                                    <Select required>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Select an ASM" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {asms.map(asm => (
-                                                <SelectItem key={asm.id} value={asm.id}>{asm.name}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                </div>
+                                    {assignAsm && (
+                                        <div className="space-y-2 md:col-span-2">
+                                            <Label htmlFor="asm">Area Sales Manager (ASM)</Label>
+                                            <Select required>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Select an ASM" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {asms.map(asm => (
+                                                        <SelectItem key={asm.id} value={asm.id}>{asm.name}</SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    )}
+                                </>
                             )}
                             <div className="space-y-2 md:col-span-2">
                                 <Label htmlFor="address">Address</Label>
