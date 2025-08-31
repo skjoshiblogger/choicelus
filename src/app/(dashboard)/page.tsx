@@ -25,10 +25,10 @@ import {
 import Link from 'next/link';
 
 const kpiData = [
-    { title: 'Total Sales', value: '₹125,430', icon: DollarSign, color: 'text-green-500' },
-    { title: 'Active Orders', value: '234', icon: ShoppingCart, color: 'text-blue-500' },
-    { title: 'Total Users', value: '45', icon: Users, color: 'text-purple-500' },
-    { title: 'Products', value: '128', icon: Package, color: 'text-orange-500' },
+    { title: 'Total Sales', value: '₹125,430', icon: DollarSign, color: 'text-green-500', href: '/reports' },
+    { title: 'Active Orders', value: '234', icon: ShoppingCart, color: 'text-blue-500', href: '/orders' },
+    { title: 'Total Users', value: '45', icon: Users, color: 'text-purple-500', href: '/team' },
+    { title: 'Products', value: '128', icon: Package, color: 'text-orange-500', href: '/products' },
 ];
 
 const recentActivity = [
@@ -39,9 +39,9 @@ const recentActivity = [
 ];
 
 const quickActions = [
-    { text: 'Add User', icon: UserPlus, href: '/team' },
+    { text: 'Add User', icon: UserPlus, href: '/team/new' },
     { text: 'Add Product', icon: Box, href: '/products/new' },
-    { text: 'Add Distributor', icon: Building, href: '/customers/new' },
+    { text: 'Add Customer', icon: Building, href: '/customers/new' },
     { text: 'View Reports', icon: AreaChart, href: '/reports' },
 ];
 
@@ -60,15 +60,17 @@ export default function DashboardPage() {
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {kpiData.map((kpi) => (
-            <Card key={kpi.title}>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">{kpi.title}</CardTitle>
-                    <kpi.icon className={`h-5 w-5 ${kpi.color}`} />
-                </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">{kpi.value}</div>
-                </CardContent>
-            </Card>
+            <Link href={kpi.href} key={kpi.title}>
+              <Card className="hover:bg-muted/50 cursor-pointer transition-colors">
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">{kpi.title}</CardTitle>
+                      <kpi.icon className={`h-5 w-5 ${kpi.color}`} />
+                  </CardHeader>
+                  <CardContent>
+                      <div className="text-2xl font-bold">{kpi.value}</div>
+                  </CardContent>
+              </Card>
+            </Link>
         ))}
       </div>
 

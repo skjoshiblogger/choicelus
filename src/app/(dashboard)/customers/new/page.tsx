@@ -113,6 +113,7 @@ export default function NewCustomerPage() {
                         </CardHeader>
                         <CardContent>
                            <Button type="submit" className="w-full">Save Customer</Button>
+                           <Button variant="outline" className="w-full mt-2" onClick={() => router.push('/customers')}>Cancel</Button>
                         </CardContent>
                     </Card>
                 </div>
