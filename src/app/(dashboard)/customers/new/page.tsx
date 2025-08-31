@@ -27,6 +27,7 @@ export default function NewCustomerPage() {
   const [customerType, setCustomerType] = useState('');
   const [assignAsm, setAssignAsm] = useState(true);
   const [location, setLocation] = useState('');
+  const [address, setAddress] = useState('');
   const router = useRouter();
 
   useEffect(() => {
@@ -37,6 +38,7 @@ export default function NewCustomerPage() {
                     const { latitude, longitude } = position.coords;
                     const mapsUrl = `https://www.google.com/maps?q=${latitude},${longitude}&z=18`;
                     setLocation(mapsUrl);
+                    setAddress(mapsUrl);
                 },
                 (error) => {
                     console.error("Error getting location: ", error);
@@ -48,6 +50,7 @@ export default function NewCustomerPage() {
         }
     } else {
         setLocation('');
+        setAddress('');
     }
   }, [customerType]);
 
@@ -162,7 +165,7 @@ export default function NewCustomerPage() {
                             )}
                             <div className="space-y-2 md:col-span-2">
                                 <Label htmlFor="address">Address</Label>
-                                <Textarea id="address" placeholder="Enter full address" required value={location} readOnly={customerType === 'Retailer'} />
+                                <Textarea id="address" placeholder="Enter full address" required value={address} onChange={(e) => setAddress(e.target.value)} readOnly={customerType === 'Retailer'} />
                             </div>
                         </CardContent>
                     </Card>
