@@ -33,7 +33,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
 const users = [
   {
@@ -44,6 +44,7 @@ const users = [
     mobile: '+91 98765 43210',
     joined: '2023-01-15',
     avatar: 'https://picsum.photos/100?random=1',
+    assignedTo: null,
   },
   {
     id: 'USR002',
@@ -53,6 +54,7 @@ const users = [
     mobile: '+91 87654 32109',
     joined: '2023-02-20',
     avatar: 'https://picsum.photos/100?random=2',
+    assignedTo: 'USR001',
   },
   {
     id: 'USR003',
@@ -62,6 +64,7 @@ const users = [
     mobile: '+91 76543 21098',
     joined: '2023-03-10',
     avatar: 'https://picsum.photos/100?random=3',
+    assignedTo: 'USR002',
   },
   {
     id: 'USR004',
@@ -71,6 +74,7 @@ const users = [
     mobile: '+91 65432 10987',
     joined: '2023-03-12',
     avatar: 'https://picsum.photos/100?random=4',
+    assignedTo: 'USR005',
   },
     {
     id: 'USR005',
@@ -80,6 +84,7 @@ const users = [
     mobile: '+91 43210 98765',
     joined: '2022-11-05',
     avatar: 'https://picsum.photos/100?random=5',
+    assignedTo: 'USR001',
   },
   {
     id: 'USR006',
@@ -89,6 +94,7 @@ const users = [
     mobile: '+91 32109 87654',
     joined: '2024-01-02',
     avatar: 'https://picsum.photos/100?random=6',
+    assignedTo: 'USR002',
   },
 ];
 
@@ -102,6 +108,15 @@ const roleColors: {[key: string]: 'default' | 'secondary' | 'destructive' | 'out
 export default function TeamPage() {
   const [open, setOpen] = useState(false)
   const [selectedUser, setSelectedUser] = useState<(typeof users[0]) | null>(null)
+  const [selectedRole, setSelectedRole] = useState('')
+
+  useEffect(() => {
+    if (selectedUser) {
+      setSelectedRole(selectedUser.role);
+    } else {
+      setSelectedRole('');
+    }
+  }, [selectedUser]);
 
   const handleEdit = (user: typeof users[0]) => {
     setSelectedUser(user)
@@ -115,9 +130,14 @@ export default function TeamPage() {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault()
+    // Add submission logic here
     setOpen(false)
     setSelectedUser(null)
   }
+  
+  const asms = users.filter(u => u.role === 'ASM');
+  const sos = users.filter(u => u.role === 'SO');
+
 
   return (
     <>
@@ -210,7 +230,7 @@ export default function TeamPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="role">Role</Label>
-                <Select defaultValue={selectedUser?.role} required>
+                <Select value={selectedRole} onValueChange={setSelectedRole} required>
                   <SelectTrigger id="role">
                     <SelectValue placeholder="Select a role" />
                   </SelectTrigger>
@@ -221,6 +241,39 @@ export default function TeamPage() {
                   </SelectContent>
                 </Select>
               </div>
+              
+              {selectedRole === 'SO' && (
+                <div className="space-y-2">
+                  <Label htmlFor="assign-asm">Assign to ASM</Label>
+                  <Select defaultValue={selectedUser?.assignedTo} required>
+                    <SelectTrigger id="assign-asm">
+                      <SelectValue placeholder="Select an ASM" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {asms.map(asm => (
+                        <SelectItem key={asm.id} value={asm.id}>{asm.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+              
+              {selectedRole === 'Salesman' && (
+                <div className="space-y-2">
+                  <Label htmlFor="assign-so">Assign to SO</Label>
+                  <Select defaultValue={selectedUser?.assignedTo} required>
+                    <SelectTrigger id="assign-so">
+                      <SelectValue placeholder="Select an SO" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {sos.map(so => (
+                        <SelectItem key={so.id} value={so.id}>{so.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
                 <Input id="password" type="password" required={!selectedUser} placeholder={selectedUser ? 'Leave blank to keep current password' : 'Enter password'} />
