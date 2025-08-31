@@ -14,9 +14,9 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 // Mock Data
 const customers = {
-  'C&F': [{ id: 'CNF001', name: 'Global Logistics' }],
-  'Super Stockist': [{ id: 'SS001', name: 'National Distributors' }, { id: 'SS002', name: 'Statewide Supplies' }],
-  'Distributor': [{ id: 'DIST001', name: 'City Wholesalers' }, { id: 'DIST002', name: 'Regional Traders' }],
+  'C&F': [{ id: 'choice-cnf-001', name: 'Global Logistics' }],
+  'Super Stockist': [{ id: 'choice-ss-001', name: 'National Distributors' }, { id: 'choice-ss-002', name: 'Statewide Supplies' }],
+  'Distributor': [{ id: 'choice-dbr-001', name: 'City Wholesalers' }, { id: 'choice-dbr-002', name: 'Regional Traders' }],
 };
 
 const user = { role: 'ASM' }; // Mock user role. Can be 'ASM', 'SO', or 'Salesman'

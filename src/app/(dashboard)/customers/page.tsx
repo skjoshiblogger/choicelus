@@ -30,13 +30,13 @@ import { useRouter } from "next/navigation";
 
 
 const customers = [
-  { id: 'CNF001', partyName: 'Global Logistics', type: 'C&F', contactPerson: 'Anjali Sharma', mobile: '9876543210', assignedTo: 'None', status: 'Active' },
-  { id: 'SS001', partyName: 'National Distributors', type: 'Super Stockist', contactPerson: 'Rohan Verma', mobile: '8765432109', assignedTo: 'Global Logistics', status: 'Active' },
-  { id: 'DIST001', partyName: 'City Wholesalers', type: 'Distributor', contactPerson: 'Priya Singh', mobile: '7654321098', assignedTo: 'National Distributors', status: 'Active' },
-  { id: 'RET001', partyName: 'Corner Store', type: 'Retailer', contactPerson: 'Amit Patel', mobile: '6543210987', assignedTo: 'City Wholesalers', status: 'Active' },
-  { id: 'RET002', partyName: 'Daily Needs', type: 'Retailer', contactPerson: 'Sneha Reddy', mobile: '5432109876', assignedTo: 'City Wholesalers', status: 'Inactive' },
-  { id: 'SS002', partyName: 'Statewide Supplies', type: 'Super Stockist', contactPerson: 'Vikram Mehta', mobile: '4321098765', assignedTo: 'None', status: 'Active' },
-  { id: 'DIST002', partyName: 'Regional Traders', type: 'Distributor', contactPerson: 'Meera Desai', mobile: '3210987654', assignedTo: 'Statewide Supplies', status: 'Active' },
+  { id: 'choice-cnf-001', partyName: 'Global Logistics', type: 'C&F', contactPerson: 'Anjali Sharma', mobile: '9876543210', assignedTo: 'None', status: 'Active' },
+  { id: 'choice-ss-001', partyName: 'National Distributors', type: 'Super Stockist', contactPerson: 'Rohan Verma', mobile: '8765432109', assignedTo: 'Global Logistics', status: 'Active' },
+  { id: 'choice-dbr-001', partyName: 'City Wholesalers', type: 'Distributor', contactPerson: 'Priya Singh', mobile: '7654321098', assignedTo: 'National Distributors', status: 'Active' },
+  { id: 'choice-ret-001', partyName: 'Corner Store', type: 'Retailer', contactPerson: 'Amit Patel', mobile: '6543210987', assignedTo: 'City Wholesalers', status: 'Active' },
+  { id: 'choice-ret-002', partyName: 'Daily Needs', type: 'Retailer', contactPerson: 'Sneha Reddy', mobile: '5432109876', assignedTo: 'City Wholesalers', status: 'Inactive' },
+  { id: 'choice-ss-002', partyName: 'Statewide Supplies', type: 'Super Stockist', contactPerson: 'Vikram Mehta', mobile: '4321098765', assignedTo: 'None', status: 'Active' },
+  { id: 'choice-dbr-002', partyName: 'Regional Traders', type: 'Distributor', contactPerson: 'Meera Desai', mobile: '3210987654', assignedTo: 'Statewide Supplies', status: 'Active' },
 ];
 
 const customerTypes = ['C&F', 'Super Stockist', 'Distributor', 'Retailer'];

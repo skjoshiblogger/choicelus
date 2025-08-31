@@ -12,10 +12,10 @@ import { useRouter } from 'next/navigation'
 
 
 const customers = [
-  { id: 'CNF001', name: 'Global Logistics', type: 'C&F' },
-  { id: 'SS001', name: 'National Distributors', type: 'Super Stockist' },
-  { id: 'DIST001', name: 'City Wholesalers', type: 'Distributor' },
-  { id: 'SS002', name: 'Statewide Supplies', type: 'Super Stockist' },
+  { id: 'choice-cnf-001', name: 'Global Logistics', type: 'C&F' },
+  { id: 'choice-ss-001', name: 'National Distributors', type: 'Super Stockist' },
+  { id: 'choice-dbr-001', name: 'City Wholesalers', type: 'Distributor' },
+  { id: 'choice-ss-002', name: 'Statewide Supplies', type: 'Super Stockist' },
 ];
 
 const asms = [
