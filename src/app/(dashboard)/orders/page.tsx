@@ -243,11 +243,11 @@ function OrderDetailsDialog({ order }: { order: Order }) {
                 <p className="font-semibold">{new Date(order.date).toLocaleDateString()}</p>
             </div>
             <div className="space-y-1">
-                <p className="text-sm font-medium text-muted-foreground">Customer</p>
+                <p className="text-sm font-medium text-muted-foreground">Salesman</p>
                 <p className="font-semibold">{order.salesman}</p>
             </div>
             <div className="space-y-1">
-                <p className="text-sm font-medium text-muted-foreground">Distributor</p>
+                <p className="text-sm font-medium text-muted-foreground">Ordered by</p>
                 <p className="font-semibold">{order.customer}</p>
             </div>
             <div className="space-y-1">
@@ -301,3 +301,5 @@ function OrderDetailsDialog({ order }: { order: Order }) {
     </DialogContent>
   )
 }
+
+    

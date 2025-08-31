@@ -154,7 +154,7 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
         <CardContent className="p-0">
             <div className="grid grid-cols-2 gap-4 mb-8">
                 <div>
-                    <h3 className="font-semibold mb-2">Customer</h3>
+                    <h3 className="font-semibold mb-2">Ordered by</h3>
                     <p>{order.customer}</p>
                 </div>
                 <div className="text-right">
@@ -211,3 +211,5 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
     </div>
   );
 }
+
+    
