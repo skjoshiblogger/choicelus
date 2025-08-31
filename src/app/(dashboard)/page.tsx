@@ -6,7 +6,6 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  CardDescription,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,6 +22,10 @@ import {
   UserCircle
 } from 'lucide-react';
 import Link from 'next/link';
+import { WeeklyOrdersChart } from '@/components/dashboard/weekly-orders-chart';
+import { TopProducts } from '@/components/dashboard/top-products';
+import { SystemOverview } from '@/components/dashboard/system-overview';
+
 
 const kpiData = [
     { title: 'Total Sales', value: '₹125,430', icon: DollarSign, color: 'text-green-500', href: '/reports' },
@@ -112,6 +115,16 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <WeeklyOrdersChart />
+        <TopProducts />
+      </div>
+      
+      <div className="grid grid-cols-1">
+        <SystemOverview />
+      </div>
+
     </div>
   );
 }
