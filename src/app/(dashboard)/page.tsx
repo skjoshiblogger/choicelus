@@ -82,7 +82,7 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-8">
       <div className="flex justify-between items-start">
         <div>
-            <h1 className="text-3xl font-bold tracking-tight">OrderFlow Admin Dashboard</h1>
+            <h1 className="text-3xl font-bold tracking-tight">Choice+ Admin Dashboard</h1>
             <p className="text-muted-foreground">Welcome back, MD!</p>
         </div>
         <Button variant="outline" className="hidden sm:flex">

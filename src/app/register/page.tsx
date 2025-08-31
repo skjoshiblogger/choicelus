@@ -19,7 +19,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Briefcase } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
@@ -42,11 +41,20 @@ export default function RegisterPage() {
       <form onSubmit={handleRegister}>
         <Card className="w-full max-w-lg">
             <CardHeader className="text-center">
-                 <div className="flex items-center gap-3 justify-center mb-4">
-                    <div className="p-2.5 rounded-lg bg-primary/20 text-primary">
-                        <Briefcase className="w-6 h-6" />
-                    </div>
-                    <h1 className="text-2xl font-bold text-foreground">OrderFlow</h1>
+                 <div className="flex items-center gap-1 justify-center mb-4">
+                    <svg
+                      className="w-10 h-10"
+                      viewBox="0 0 200 40"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <text x="0" y="30" fontFamily="Arial, sans-serif" fontSize="30" fontWeight="bold">
+                        <tspan fill="#d9534f">Ch</tspan>
+                        <tspan fill="#428bca">oi</tspan>
+                        <tspan fill="#5cb85c">ce</tspan>
+                        <tspan fill="#337ab7" fontSize="40" dy="-2">+</tspan>
+                      </text>
+                    </svg>
+                    <h1 className="text-2xl font-bold text-foreground">Choice+</h1>
                 </div>
                 <CardTitle className="text-2xl">Create an Account</CardTitle>
                 <CardDescription>
