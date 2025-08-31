@@ -45,7 +45,7 @@ export function Nav() {
   return (
     <>
       <SidebarHeader>
-        <div className="flex items-center justify-center p-2">
+        <div className="flex items-center justify-center">
             <svg
               className="w-24 h-24"
               viewBox="0 0 200 40"
