@@ -43,7 +43,7 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs"
 import { useState, useEffect, useMemo } from "react"
-import Link from "next/link"
+import { useRouter } from 'next/navigation'
 
 const users = [
   {
@@ -118,6 +118,7 @@ const roleColors: {[key: string]: 'default' | 'secondary' | 'destructive' | 'out
 
 
 export default function TeamPage() {
+  const router = useRouter()
   const [open, setOpen] = useState(false)
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
   const [selectedRole, setSelectedRole] = useState('')
@@ -202,16 +203,16 @@ export default function TeamPage() {
           </TabsList>
           
           <TabsContent value="all" className="mt-4">
-            <TeamHierarchyView hierarchy={userHierarchy} onEdit={handleEdit} />
+            <TeamHierarchyView hierarchy={userHierarchy} onEdit={handleEdit} onView={(id) => router.push(`/team/${id}`)} />
           </TabsContent>
           <TabsContent value="asm" className="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {allAsms.map(user => <UserCard key={user.id} user={user} onEdit={handleEdit} />)}
+            {allAsms.map(user => <UserCard key={user.id} user={user} onEdit={handleEdit} onView={(id) => router.push(`/team/${id}`)} />)}
           </TabsContent>
           <TabsContent value="so" className="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {allSos.map(user => <UserCard key={user.id} user={user} onEdit={handleEdit} />)}
+            {allSos.map(user => <UserCard key={user.id} user={user} onEdit={handleEdit} onView={(id) => router.push(`/team/${id}`)} />)}
           </TabsContent>
           <TabsContent value="salesman" className="mt-4 grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {allSalesmen.map(user => <UserCard key={user.id} user={user} onEdit={handleEdit} />)}
+            {allSalesmen.map(user => <UserCard key={user.id} user={user} onEdit={handleEdit} onView={(id) => router.push(`/team/${id}`)} />)}
           </TabsContent>
         </Tabs>
       </div>
@@ -304,7 +305,7 @@ export default function TeamPage() {
   );
 }
 
-function TeamHierarchyView({ hierarchy, onEdit }: { hierarchy: any[], onEdit: (user: User) => void }) {
+function TeamHierarchyView({ hierarchy, onEdit, onView }: { hierarchy: any[], onEdit: (user: User) => void, onView: (id: string) => void }) {
     if (hierarchy.length === 0) {
         return <div className="text-center text-muted-foreground py-10">No users found for the current search term.</div>
     }
@@ -312,7 +313,7 @@ function TeamHierarchyView({ hierarchy, onEdit }: { hierarchy: any[], onEdit: (u
         <div className="space-y-6">
             {hierarchy.map(asm => (
                 <Card key={asm.id} className="overflow-hidden">
-                    <CardHeader className="bg-muted/50 p-4 flex-row items-center justify-between">
+                    <CardHeader onClick={() => onView(asm.id)} className="bg-muted/50 p-4 flex-row items-center justify-between cursor-pointer hover:bg-muted">
                          <div className="flex items-center gap-4">
                             <Avatar className="h-12 w-12 border-2 border-white">
                                 <AvatarImage src={asm.avatar} data-ai-hint="user avatar" />
@@ -330,11 +331,11 @@ function TeamHierarchyView({ hierarchy, onEdit }: { hierarchy: any[], onEdit: (u
                             </div>
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-8 w-8">
+                                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
                                     <MoreVertical className="h-4 w-4" />
                                 </Button>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
+                                <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
                                     <DropdownMenuItem onClick={() => onEdit(asm)}>
                                         <Edit className="mr-2 h-4 w-4" /> Edit
                                     </DropdownMenuItem>
@@ -348,7 +349,7 @@ function TeamHierarchyView({ hierarchy, onEdit }: { hierarchy: any[], onEdit: (u
                     <CardContent className="p-4 space-y-4">
                         {asm.team.length > 0 ? asm.team.map((so: any) => (
                             <Card key={so.id} className="bg-background">
-                                <CardHeader className="p-3 flex-row items-center justify-between">
+                                <CardHeader onClick={() => onView(so.id)} className="p-3 flex-row items-center justify-between cursor-pointer hover:bg-muted/50">
                                     <div className="flex items-center gap-3">
                                         <Avatar className="h-10 w-10">
                                             <AvatarImage src={so.avatar} data-ai-hint="user avatar" />
@@ -363,11 +364,11 @@ function TeamHierarchyView({ hierarchy, onEdit }: { hierarchy: any[], onEdit: (u
                                         <p className="text-sm font-medium flex items-center gap-2"><Briefcase className="h-4 w-4 text-muted-foreground" /> {so.team.length} Salesmen</p>
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
-                                            <Button variant="ghost" size="icon" className="h-8 w-8">
+                                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
                                                 <MoreVertical className="h-4 w-4" />
                                             </Button>
                                             </DropdownMenuTrigger>
-                                            <DropdownMenuContent align="end">
+                                            <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
                                                 <DropdownMenuItem onClick={() => onEdit(so)}>
                                                     <Edit className="mr-2 h-4 w-4" /> Edit
                                                 </DropdownMenuItem>
@@ -381,7 +382,7 @@ function TeamHierarchyView({ hierarchy, onEdit }: { hierarchy: any[], onEdit: (u
                                 {so.team.length > 0 && (
                                     <CardContent className="p-3 pt-0 pl-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                                         {so.team.map((salesman: User) => (
-                                            <div key={salesman.id} className="flex items-center gap-3 p-2 rounded-md border">
+                                            <div key={salesman.id} onClick={() => onView(salesman.id)} className="flex items-center gap-3 p-2 rounded-md border cursor-pointer hover:bg-muted/50">
                                                  <Avatar className="h-8 w-8">
                                                     <AvatarImage src={salesman.avatar} data-ai-hint="user avatar" />
                                                     <AvatarFallback>{salesman.name.charAt(0)}</AvatarFallback>
@@ -392,11 +393,11 @@ function TeamHierarchyView({ hierarchy, onEdit }: { hierarchy: any[], onEdit: (u
                                                 </div>
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
-                                                    <Button variant="ghost" size="icon" className="h-7 w-7 ml-auto">
+                                                    <Button variant="ghost" size="icon" className="h-7 w-7 ml-auto" onClick={(e) => e.stopPropagation()}>
                                                         <MoreVertical className="h-4 w-4" />
                                                     </Button>
                                                     </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end">
+                                                    <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
                                                         <DropdownMenuItem onClick={() => onEdit(salesman)}>
                                                             <Edit className="mr-2 h-4 w-4" /> Edit
                                                         </DropdownMenuItem>
@@ -418,20 +419,20 @@ function TeamHierarchyView({ hierarchy, onEdit }: { hierarchy: any[], onEdit: (u
     )
 }
 
-function UserCard({ user, onEdit }: { user: User, onEdit: (user: User) => void }) {
+function UserCard({ user, onEdit, onView }: { user: User, onEdit: (user: User) => void, onView: (id: string) => void }) {
     const userMap = useMemo(() => new Map(users.map(u => [u.id, u])), []);
     
     return (
-        <Card key={user.id} className="relative">
+        <Card key={user.id} className="relative cursor-pointer hover:bg-muted/50" onClick={() => onView(user.id)}>
             <CardContent className="pt-6">
             <div className="absolute top-2 right-2">
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => e.stopPropagation()}>
                         <MoreVertical className="h-4 w-4" />
                         </Button>
                     </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
+                    <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
                         <DropdownMenuItem onClick={() => onEdit(user)}>
                             <Edit className="mr-2 h-4 w-4" /> Edit
                         </DropdownMenuItem>
