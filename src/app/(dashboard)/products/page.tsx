@@ -154,13 +154,17 @@ export default function ProductsPage() {
           </TableHeader>
           <TableBody>
             {products.map((product) => (
-              <TableRow key={product.id} onClick={() => handleRowClick(product.id)} className="cursor-pointer">
-                <TableCell className="font-medium">{product.name}</TableCell>
+              <TableRow key={product.id}>
+                <TableCell className="font-medium">
+                    <span onClick={() => handleRowClick(product.id)} className="cursor-pointer hover:underline">
+                        {product.name}
+                    </span>
+                </TableCell>
                 <TableCell>
                   <div className="flex flex-wrap gap-2">
                     {product.variants.map((variant) => (
                       <Badge key={variant.name} variant="outline">
-                        {variant.name} - ₹{variant.mrp.toFixed(2)}
+                        {variant.name} - ₹{typeof variant.mrp === 'number' ? variant.mrp.toFixed(2) : variant.mrp}
                       </Badge>
                     ))}
                   </div>

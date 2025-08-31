@@ -95,20 +95,18 @@ const reportData = [
 export default function ReportsPage() {
     const router = useRouter();
 
-    const handleRowClick = (item: typeof reportData[0]) => {
-        // Placeholder navigation. In a real app, you'd have detail pages for these.
-        // For now, let's just log it and maybe navigate to a generic page or the user's page.
-        console.log("Navigating to details for:", item.name);
-        
-        // Example navigation logic
+    const handleUserClick = (item: typeof reportData[0]) => {
+        console.log("Navigating to details for user:", item.name);
         if (item.role === 'Salesman' || item.role === 'SO' || item.role === 'ASM') {
-           const userId = `USR00${item.id}`; // mock user id
-           router.push(`/team`); // a real implementation would go to /team/${userId}
-        } else {
-            // default navigation
-           router.push(`/reports`);
+           const userId = `USR00${item.id}`;
+           router.push(`/team`); 
         }
     };
+
+    const handleSalesClick = (item: typeof reportData[0]) => {
+        console.log("Navigating to sales data for:", item.name);
+        router.push(`/reports`);
+    }
     
     return (
         <div className="flex flex-col gap-4">
@@ -165,13 +163,13 @@ export default function ReportsPage() {
                         </TableHeader>
                         <TableBody>
                             {reportData.map(item => (
-                                <TableRow key={item.id} onClick={() => handleRowClick(item)} className="cursor-pointer">
-                                    <TableCell>{item.name}</TableCell>
-                                    <TableCell>{item.role}</TableCell>
-                                    <TableCell>{item.area}</TableCell>
-                                    <TableCell>{item.sales}</TableCell>
-                                    <TableCell>{item.target}</TableCell>
-                                    <TableCell>{item.achievement}</TableCell>
+                                <TableRow key={item.id}>
+                                    <TableCell onClick={() => handleUserClick(item)} className="cursor-pointer hover:underline">{item.name}</TableCell>
+                                    <TableCell onClick={() => handleUserClick(item)} className="cursor-pointer hover:underline">{item.role}</TableCell>
+                                    <TableCell onClick={() => handleUserClick(item)} className="cursor-pointer hover:underline">{item.area}</TableCell>
+                                    <TableCell onClick={() => handleSalesClick(item)} className="cursor-pointer hover:underline">{item.sales}</TableCell>
+                                    <TableCell onClick={() => handleSalesClick(item)} className="cursor-pointer hover:underline">{item.target}</TableCell>
+                                    <TableCell onClick={() => handleSalesClick(item)} className="cursor-pointer hover:underline">{item.achievement}</TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
