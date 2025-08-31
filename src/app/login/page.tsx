@@ -30,9 +30,9 @@ export default function LoginPage() {
         <form onSubmit={handleLogin}>
             <Card className="w-full max-w-sm">
                 <CardHeader className="text-center">
-                    <div className="flex items-center gap-1 justify-center mb-4">
+                    <div className="flex items-center justify-center mb-4">
                        <svg
-                          className="w-10 h-10"
+                          className="w-24 h-24"
                           viewBox="0 0 200 40"
                           xmlns="http://www.w3.org/2000/svg"
                         >
