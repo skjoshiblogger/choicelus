@@ -19,12 +19,14 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { use } from 'react';
+import { Badge } from '@/components/ui/badge';
 
 // Mock Data - in a real app, you'd fetch this
 const orders = [
   { 
     id: 'ORD001', 
     customer: 'Liam Johnson', 
+    customerType: 'Retailer',
     date: '2023-06-23', 
     salesman: 'John Doe',
     items: [
@@ -36,6 +38,7 @@ const orders = [
    { 
     id: 'ORD002', 
     customer: 'Olivia Smith', 
+    customerType: 'Distributor',
     date: '2023-06-24', 
     salesman: 'Jane Smith',
     items: [
@@ -47,6 +50,7 @@ const orders = [
   { 
     id: 'ORD003', 
     customer: 'Noah Williams', 
+    customerType: 'Super Stockist',
     date: '2023-06-25', 
     salesman: 'John Doe',
     items: [
@@ -58,6 +62,7 @@ const orders = [
    { 
     id: 'ORD004', 
     customer: 'Emma Brown', 
+    customerType: 'C&F',
     date: '2023-06-26', 
     salesman: 'Jane Smith',
     items: [
@@ -68,6 +73,7 @@ const orders = [
    { 
     id: 'ORD005', 
     customer: 'James Jones', 
+    customerType: 'Retailer',
     date: '2023-06-27', 
     salesman: 'John Doe',
     items: [
@@ -79,6 +85,7 @@ const orders = [
    { 
     id: '493', 
     customer: 'Kamal Tea Company- Nohar', 
+    customerType: 'Distributor',
     date: '2025-08-30', 
     salesman: 'Lalchand',
     items: [
@@ -155,7 +162,8 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
             <div className="grid grid-cols-2 gap-4 mb-8">
                 <div>
                     <h3 className="font-semibold mb-2">Ordered by</h3>
-                    <p>{order.customer}</p>
+                    <p className="font-bold text-lg">{order.customer}</p>
+                    <Badge variant="outline">{order.customerType}</Badge>
                 </div>
                 <div className="text-right">
                     <h3 className="font-semibold mb-2">Details</h3>
@@ -211,5 +219,3 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
     </div>
   );
 }
-
-    

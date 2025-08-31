@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -65,7 +66,7 @@ const customers = {
 const userRoles = {
   'admin': ['C&F', 'Super Stockist', 'Distributor', 'Retailer'],
   'asm': ['C&F', 'Super Stockist', 'Distributor'],
-  'so': ['Distributor'],
+  'so': ['Distributor', 'Retailer'],
   'salesman': ['Retailer']
 };
 
@@ -107,7 +108,7 @@ export default function NewOrderPage() {
 
   const [step, setStep] = useState(1);
   const [orderType, setOrderType] = useState('');
-  const [selectedDistributor, setSelectedDistributor] = useState('');
+  const [selectedParent, setSelectedParent] = useState('');
   const [selectedCustomer, setSelectedCustomer] = useState('');
   const [location, setLocation] = useState('');
   
@@ -189,13 +190,23 @@ export default function NewOrderPage() {
   const handleBack = () => {
     if (step > 1) {
         setStep(step - 1);
-        if (step === 2) {
-            setSelectedCustomer('');
-            setSelectedDistributor('');
+        setSelectedCustomer('');
+        setSelectedParent('');
+        if (step === 2 && isEditMode) {
+             router.push('/orders');
         }
     } else {
         router.push('/orders');
     }
+  }
+
+  const getParentType = (type: string) => {
+      switch (type) {
+          case 'Retailer': return 'Distributor';
+          case 'Distributor': return 'Super Stockist';
+          case 'Super Stockist': return 'C&F';
+          default: return null;
+      }
   }
 
   const renderStep1 = () => (
@@ -213,90 +224,75 @@ export default function NewOrderPage() {
   );
 
   const renderStep2 = () => {
-      let customerList, placeholder, title;
-      
-      switch(orderType) {
-          case 'Retailer':
-              customerList = customers['Distributor'];
-              placeholder = "Select Distributor";
-              title = "Select Distributor";
-              break;
-          default:
-              customerList = customers[orderType as keyof typeof customers];
-              placeholder = `Select ${orderType}`;
-              title = `Select ${orderType}`;
+      const parentType = getParentType(orderType);
+      const parentList = parentType ? customers[parentType as keyof typeof customers] : [];
+      const customerList = customers[orderType as keyof typeof customers].filter((c: any) => !parentType || c.parent === selectedParent);
+
+      const handleParentSelection = (id: string) => {
+          setSelectedParent(id);
       }
-
-      const handleSelection = (id: string) => {
-          if (orderType === 'Retailer') {
-              setSelectedDistributor(id);
-          } else {
-              const customer = customerList.find(c => c.id === id);
-              setSelectedCustomer(customer?.name || '');
-              setStep(3);
-          }
-      };
-
-      const renderRetailerSelection = () => {
-        const retailersForDistributor = customers['Retailer'].filter(r => r.parent === selectedDistributor);
-        return (
-            <>
-                <div className="space-y-2">
-                    <Label>Select Retailer</Label>
-                    <Select onValueChange={(id) => { 
-                        const customer = retailersForDistributor.find(c => c.id === id);
-                        setSelectedCustomer(customer?.name || '');
-                        setStep(3); 
-                    }} required>
-                        <SelectTrigger><SelectValue placeholder="Select Retailer" /></SelectTrigger>
-                        <SelectContent>
-                            {retailersForDistributor.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
-                </div>
-                <div className="text-center text-sm text-muted-foreground my-4">OR</div>
-                 <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                        <Button variant="outline" className="w-full">
-                            <PlusCircle className="mr-2 h-4 w-4" /> Add New Retailer
-                        </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Add New Retailer</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                You will be redirected to the "Add New Customer" page. The new retailer will be assigned to the selected distributor. After saving, you will be brought back to this order.
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                        <AlertDialogCancel>Cancel</AlertDialogCancel>
-                        <AlertDialogAction asChild>
-                            <Link href={`/customers/new?fromOrder=true&distributor=${selectedDistributor}`}>Continue</Link>
-                        </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
-            </>
-        );
+      
+      const handleCustomerSelection = (id: string) => {
+          const customer = customerList.find((c: any) => c.id === id);
+          setSelectedCustomer(customer?.name || '');
+          setStep(3);
       }
 
       return (
         <Card>
             <CardHeader>
-                <CardTitle>Step 2: {title}</CardTitle>
+                <CardTitle>Step 2: Select Customer</CardTitle>
                 <CardDescription>Select the customer you are ordering for.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+                {parentType && (
+                    <div className="space-y-2">
+                        <Label>Select {parentType}</Label>
+                        <Select onValueChange={handleParentSelection} required value={selectedParent}>
+                            <SelectTrigger><SelectValue placeholder={`Select ${parentType}`} /></SelectTrigger>
+                            <SelectContent>
+                                {parentList.map((p: any) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                )}
+
                  <div className="space-y-2">
-                    <Label>{orderType === 'Retailer' ? 'Select Distributor first' : `Select ${orderType}`}</Label>
-                    <Select onValueChange={handleSelection} required>
-                        <SelectTrigger><SelectValue placeholder={placeholder} /></SelectTrigger>
+                    <Label>Select {orderType}</Label>
+                    <Select onValueChange={handleCustomerSelection} required disabled={!!parentType && !selectedParent}>
+                        <SelectTrigger><SelectValue placeholder={`Select ${orderType}`} /></SelectTrigger>
                         <SelectContent>
-                            {customerList.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                            {customerList.map((c: any) => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
                         </SelectContent>
                     </Select>
                  </div>
-                 {orderType === 'Retailer' && selectedDistributor && renderRetailerSelection()}
+
+                 {orderType === 'Retailer' && selectedParent && (
+                     <>
+                        <div className="text-center text-sm text-muted-foreground my-4">OR</div>
+                         <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button variant="outline" className="w-full">
+                                    <PlusCircle className="mr-2 h-4 w-4" /> Add New Retailer
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>Add New Retailer</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        You will be redirected to the "Add New Customer" page. The new retailer will be assigned to the selected distributor. After saving, you will be brought back to this order.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogAction asChild>
+                                    <Link href={`/customers/new?fromOrder=true&distributor=${selectedParent}`}>Continue</Link>
+                                </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                     </>
+                 )}
             </CardContent>
         </Card>
       );

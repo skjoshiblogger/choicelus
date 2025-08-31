@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import {
@@ -9,13 +10,14 @@ import {
 } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { PlusCircle, Upload, Search, ListFilter, Eye, Trash2, Calendar as CalendarIcon, User, ShoppingBag } from "lucide-react"
+import { PlusCircle, Upload, Search, ListFilter, Eye, Trash2, Calendar as CalendarIcon, User, ShoppingBag, Send } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from 'next/navigation';
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose, DialogDescription } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useState, useMemo } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -28,6 +30,7 @@ const orders = [
   { 
     id: '#493', 
     customer: 'Kamal Tea Company- Nohar', 
+    customerType: 'Distributor',
     status: 'pending', 
     date: '2025-08-30', 
     amount: '180.00', 
@@ -38,6 +41,7 @@ const orders = [
   { 
     id: '#492', 
     customer: 'Shree B.T. Enterprises-Ellanabad', 
+    customerType: 'Distributor',
     status: 'pending', 
     date: '2025-08-29', 
     amount: '0.00', 
@@ -53,6 +57,7 @@ const orders = [
   { 
     id: '#491', 
     customer: 'Hari Ram & Sons-RAISINGHNAGAR', 
+    customerType: 'Distributor',
     status: 'pending', 
     date: '2025-08-29', 
     amount: '0.00', 
@@ -63,6 +68,7 @@ const orders = [
   { 
     id: '#490', 
     customer: 'Mubhu Traders-Ganga Nagar', 
+    customerType: 'C&F',
     status: 'pending', 
     date: '2025-08-28', 
     amount: '0.00', 
@@ -73,8 +79,9 @@ const orders = [
   { 
     id: 'ORD001', 
     customer: 'Liam Johnson', 
+    customerType: 'Retailer',
     email: 'liam@example.com', 
-    status: 'Delivered', 
+    status: 'Booked', 
     date: '2023-06-23', 
     amount: '40.47', 
     salesman: 'John Doe', 
@@ -87,6 +94,7 @@ const orders = [
   { 
     id: 'ORD002', 
     customer: 'Olivia Smith', 
+    customerType: 'Distributor',
     email: 'olivia@example.com', 
     status: 'Dispatched', 
     date: '2023-06-24', 
@@ -149,6 +157,42 @@ function DatePickerWithRange({
   )
 }
 
+// Mock function to simulate Excel export
+const exportToExcel = (data: Order[]) => {
+    const summary = new Map<string, { quantity: number, distributor: Set<string> }>();
+
+    data.forEach(order => {
+        const distributorName = order.customerType === 'Distributor' ? order.customer : 'N/A';
+        order.items.forEach(item => {
+            const key = `${item.product} - ${item.variant}`;
+            if (summary.has(key)) {
+                const current = summary.get(key)!;
+                current.quantity += item.quantity;
+                current.distributor.add(distributorName);
+            } else {
+                summary.set(key, { quantity: item.quantity, distributor: new Set([distributorName]) });
+            }
+        });
+    });
+
+    let csvContent = "data:text/csv;charset=utf-8,";
+    csvContent += "Product,Total Quantity,Distributors\n";
+
+    summary.forEach((value, key) => {
+        const distributors = Array.from(value.distributor).join('; ');
+        csvContent += `${key.replace(/,/g, '')},${value.quantity},"${distributors}"\n`;
+    });
+
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "pending_orders_summary.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+
 export default function OrdersPage() {
     const [search, setSearch] = useState('');
     const [status, setStatus] = useState('all');
@@ -188,9 +232,15 @@ export default function OrdersPage() {
         switch (status.toLowerCase()) {
             case 'pending': return 'destructive';
             case 'delivered': return 'secondary';
-            case 'dispatched': return 'outline';
+            case 'dispatched': return 'default';
+            case 'booked': return 'outline';
             default: return 'default';
         }
+    }
+    
+    const handleExport = () => {
+        const pending = orders.filter(o => o.status.toLowerCase() === 'pending');
+        exportToExcel(pending);
     }
 
     return (
@@ -201,7 +251,7 @@ export default function OrdersPage() {
                 <p className="text-muted-foreground">Manage customer orders and track deliveries</p>
             </div>
             <div className="flex items-center gap-2">
-            <Button size="sm" variant="outline" className="h-9 gap-1">
+            <Button size="sm" variant="outline" className="h-9 gap-1" onClick={handleExport}>
                 <Upload className="h-3.5 w-3.5" />
                 <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                 Export Pending Orders
@@ -254,6 +304,7 @@ export default function OrdersPage() {
                         <SelectContent>
                             <SelectItem value="all">All Status</SelectItem>
                             <SelectItem value="pending">Pending</SelectItem>
+                            <SelectItem value="booked">Booked (Retailer)</SelectItem>
                             <SelectItem value="dispatched">Dispatched</SelectItem>
                             <SelectItem value="delivered">Delivered</SelectItem>
                             <SelectItem value="cancelled">Cancelled</SelectItem>
@@ -314,7 +365,7 @@ export default function OrdersPage() {
                     </div>
                 </CardContent>
                 <CardFooter className="gap-2">
-                    <Button className="w-full" variant="default" disabled={order.status.toLowerCase() !== 'pending'}>Mark Dispatched</Button>
+                    <DispatchDialog order={order} />
                     <Button className="w-full" variant="destructive" disabled={order.status.toLowerCase() !== 'pending'}>Cancel</Button>
                 </CardFooter>
                 </Card>
@@ -324,12 +375,58 @@ export default function OrdersPage() {
     )
 }
 
+function DispatchDialog({ order }: { order: Order }) {
+    const isDispatchable = order.status.toLowerCase() === 'pending' && order.customerType !== 'Retailer';
+    const [bags, setBags] = useState('');
+    const [transport, setTransport] = useState('');
+
+    const handleDispatch = () => {
+        if (!bags || !transport) {
+            alert("Please fill in all fields.");
+            return;
+        }
+        console.log(`Dispatching order ${order.id} with ${bags} bags via ${transport}`);
+        // Here you would update the order status in your backend
+    }
+
+    return (
+         <Dialog>
+            <DialogTrigger asChild>
+                <Button className="w-full" variant="default" disabled={!isDispatchable}>
+                    <Send className="mr-2 h-4 w-4" /> Mark Dispatched
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Dispatch Order: {order.id}</DialogTitle>
+                    <DialogDescription>Enter the dispatch details for this order.</DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="total-bags">Total Bags</Label>
+                        <Input id="total-bags" type="number" placeholder="Enter number of bags" value={bags} onChange={(e) => setBags(e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="transport-name">Transport Name</Label>
+                        <Input id="transport-name" placeholder="Enter name of transport" value={transport} onChange={(e) => setTransport(e.target.value)} />
+                    </div>
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
+                    <Button onClick={handleDispatch}>Confirm Dispatch</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
+}
+
 function OrderDetailsDialog({ order }: { order: Order }) {
     const getStatusVariant = (status: string) => {
         switch (status.toLowerCase()) {
             case 'pending': return 'destructive';
             case 'delivered': return 'secondary';
-            case 'dispatched': return 'outline';
+            case 'dispatched': return 'default';
+            case 'booked': return 'outline';
             default: return 'default';
         }
     }
