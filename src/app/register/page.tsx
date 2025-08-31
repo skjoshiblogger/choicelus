@@ -43,16 +43,22 @@ export default function RegisterPage() {
             <CardHeader className="text-center">
                  <div className="flex items-center justify-center mb-4">
                     <svg
-                      className="w-24 h-24"
-                      viewBox="0 0 200 40"
+                      className="w-48 h-24"
+                      viewBox="0 0 300 150"
                       xmlns="http://www.w3.org/2000/svg"
                     >
-                      <text x="0" y="30" fontFamily="Arial, sans-serif" fontSize="30" fontWeight="bold">
-                        <tspan fill="#d9534f">Ch</tspan>
-                        <tspan fill="#428bca">oi</tspan>
-                        <tspan fill="#5cb85c">ce</tspan>
-                        <tspan fill="#337ab7" fontSize="40" dy="-2">+</tspan>
+                      <defs>
+                        <linearGradient id="glossy" x1="0%" y1="0%" x2="0%" y2="100%">
+                          <stop offset="0%" style={{stopColor: 'white', stopOpacity: 0.5}} />
+                          <stop offset="100%" style={{stopColor: 'white', stopOpacity: 0.1}} />
+                        </linearGradient>
+                      </defs>
+                      <ellipse cx="150" cy="75" rx="140" ry="60" fill="#d9534f" />
+                      <ellipse cx="150" cy="75" rx="140" ry="60" fill="url(#glossy)" />
+                      <text x="50%" y="50%" dominantBaseline="central" textAnchor="middle" fontFamily="Brush Script MT, Cursive" fontSize="60" fill="white" fontWeight="bold">
+                        Choice<tspan fontSize="70" dy="-0.2em">+</tspan>
                       </text>
+                      <text x="285" y="45" fontSize="15" fill="white">TM</text>
                     </svg>
                 </div>
                 <CardTitle className="text-2xl">Create an Account</CardTitle>
