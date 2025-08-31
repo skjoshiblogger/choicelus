@@ -249,13 +249,6 @@ export default function TeamPage() {
                 </Select>
               </div>
               
-              {selectedRole === 'ASM' && (
-                <div className="space-y-2">
-                    <Label htmlFor="assign-admin">Assign to Admin</Label>
-                    <Input id="assign-admin" value="Admin" readOnly disabled />
-                </div>
-              )}
-
               {selectedRole === 'SO' && (
                 <div className="space-y-2">
                   <Label htmlFor="assign-asm">Assign to ASM</Label>
