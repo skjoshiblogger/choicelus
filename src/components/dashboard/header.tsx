@@ -17,19 +17,14 @@ export function Header() {
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center justify-between gap-4 border-b bg-background/80 backdrop-blur-sm px-4 sm:px-6 lg:px-8">
         <SidebarTrigger className="md:hidden" />
-        <div className="md:hidden"></div>
-        <div className="flex w-full items-center gap-4 md:ml-auto md:w-auto">
-            <form className="relative ml-auto flex-1 sm:flex-initial">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder="Search..."
-                className="pl-8 sm:w-[300px] md:w-[200px] lg:w-[300px] bg-card"
-              />
-            </form>
-            <Button variant="ghost" size="icon" className="rounded-full">
+        <div className="flex w-full items-center justify-end gap-4 md:ml-auto md:w-auto">
+            <Button variant="ghost" size="icon" className="rounded-full relative">
               <Bell className="h-5 w-5" />
               <span className="sr-only">Toggle notifications</span>
+              <span className="absolute top-0 right-0 flex h-3 w-3">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500 justify-center text-white text-[8px]">3</span>
+              </span>
             </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

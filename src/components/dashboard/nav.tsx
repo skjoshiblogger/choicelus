@@ -2,8 +2,8 @@
 
 import { usePathname } from 'next/navigation';
 import {
-  Briefcase,
-  Home,
+  LayoutDashboard,
+  LogOut,
   Package,
   Settings,
   ShoppingCart,
@@ -12,6 +12,7 @@ import {
   ClipboardCheck,
   BarChart3,
   UserSquare,
+  Briefcase
 } from 'lucide-react';
 import {
   SidebarHeader,
@@ -23,12 +24,13 @@ import {
 } from '@/components/ui/sidebar';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import { Button } from '../ui/button';
 
 const links = [
-  { href: '/', label: 'Dashboard', icon: Home },
+  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/customers', label: 'Customers', icon: UserSquare },
   { href: '/products', label: 'Products', icon: Package },
   { href: '/orders', label: 'Orders', icon: ShoppingCart },
-  { href: '/customers', label: 'Customers', icon: UserSquare },
   { href: '/attendance', label: 'Attendance', icon: ClipboardCheck },
   { href: '/tasks', label: 'Tasks', icon: MessageSquare },
   { href: '/reports', label: 'Reports', icon: BarChart3 },
@@ -41,12 +43,14 @@ export function Nav() {
   return (
     <>
       <SidebarHeader>
-        <div className="flex items-center gap-2">
-            <Briefcase className="w-8 h-8 text-sidebar-primary" />
+        <div className="flex items-center gap-2 p-2">
+            <div className="p-2 rounded-lg bg-blue-500 text-white">
+                <Briefcase className="w-6 h-6" />
+            </div>
             <h1 className="text-xl font-semibold text-sidebar-foreground">OrderFlow</h1>
         </div>
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="p-2">
         <SidebarMenu>
           {links.map((link) => (
             <SidebarMenuItem key={link.href}>
@@ -64,7 +68,7 @@ export function Nav() {
           ))}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="p-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild isActive={pathname === '/settings'} tooltip="Settings">
@@ -75,15 +79,19 @@ export function Nav() {
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
-        <div className="flex items-center gap-3 p-2 rounded-lg bg-sidebar-accent/50">
-          <Avatar className="h-10 w-10">
-            <AvatarImage src="https://picsum.photos/100" alt="Admin" data-ai-hint="user avatar" />
-            <AvatarFallback>SA</AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col">
-            <span className="text-sm font-semibold text-sidebar-foreground">Super Admin</span>
-            <span className="text-xs text-sidebar-foreground/70">admin@orderflow.com</span>
-          </div>
+        <div className="flex items-center justify-between p-2 rounded-lg bg-muted">
+            <div className="flex items-center gap-3">
+              <Avatar className="h-8 w-8">
+                <AvatarImage src="https://picsum.photos/100" alt="Admin" data-ai-hint="user avatar" />
+                <AvatarFallback>SA</AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col">
+                <span className="text-sm font-semibold text-sidebar-foreground">Super Admin</span>
+              </div>
+            </div>
+            <Button variant="ghost" size="icon" className="h-8 w-8">
+                <LogOut className="h-4 w-4" />
+            </Button>
         </div>
       </SidebarFooter>
     </>

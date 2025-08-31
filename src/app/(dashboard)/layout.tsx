@@ -6,7 +6,7 @@ import { Header } from '@/components/dashboard/header';
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
-      <Sidebar>
+      <Sidebar variant="floating" collapsible="icon">
         <Nav />
       </Sidebar>
       <SidebarInset>
