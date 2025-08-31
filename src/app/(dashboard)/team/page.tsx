@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { PlusCircle, Search, Mail, Phone, CalendarDays, MoreVertical, Edit, Trash2 } from "lucide-react"
+import { PlusCircle, Search, Mail, Phone, CalendarDays, MoreVertical, Edit, Trash2, UserCheck } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,7 +33,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 
 const users = [
   {
@@ -137,7 +137,7 @@ export default function TeamPage() {
   
   const asms = users.filter(u => u.role === 'ASM');
   const sos = users.filter(u => u.role === 'SO');
-
+  const userMap = useMemo(() => new Map(users.map(u => [u.id, u])), []);
 
   return (
     <>
@@ -199,6 +199,12 @@ export default function TeamPage() {
                         <CalendarDays className="h-4 w-4 text-muted-foreground" />
                         <span>Joined on {new Date(user.joined).toLocaleDateString()}</span>
                     </div>
+                     {user.assignedTo && userMap.has(user.assignedTo) && (
+                        <div className="flex items-center gap-3 text-sm pt-2 border-t border-dashed">
+                            <UserCheck className="h-4 w-4 text-muted-foreground" />
+                            <span>Assigned to <span className="font-semibold">{userMap.get(user.assignedTo)?.name}</span></span>
+                        </div>
+                     )}
                 </div>
               </CardContent>
             </Card>
@@ -242,6 +248,13 @@ export default function TeamPage() {
                 </Select>
               </div>
               
+              {selectedRole === 'ASM' && (
+                <div className="space-y-2">
+                    <Label htmlFor="assign-admin">Assign to Admin</Label>
+                    <Input id="assign-admin" value="Admin" readOnly disabled />
+                </div>
+              )}
+
               {selectedRole === 'SO' && (
                 <div className="space-y-2">
                   <Label htmlFor="assign-asm">Assign to ASM</Label>
