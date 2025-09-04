@@ -4,9 +4,9 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Eye } from "lucide-react";
+import { Eye, Printer } from "lucide-react";
 import { type Order } from '@/app/(dashboard)/orders/page';
 
 export function OrderDetailsDialog({ order }: { order: Order }) {
@@ -22,6 +22,12 @@ export function OrderDetailsDialog({ order }: { order: Order }) {
 
     const totalAmount = order.items.reduce((acc, item) => acc + (item.quantity * item.price), 0);
 
+    const handlePrint = () => {
+        setTimeout(() => {
+            window.print();
+        }, 100);
+    }
+
     return (
         <Dialog>
             <DialogTrigger asChild>
@@ -29,7 +35,7 @@ export function OrderDetailsDialog({ order }: { order: Order }) {
                     <Eye className="h-4 w-4" />
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-3xl">
+            <DialogContent className="sm:max-w-3xl print:sm:max-w-full print:border-none print:shadow-none">
                 <DialogHeader>
                     <DialogTitle>Order Details</DialogTitle>
                 </DialogHeader>
@@ -99,6 +105,29 @@ export function OrderDetailsDialog({ order }: { order: Order }) {
                         </div>
                     </div>
                 </div>
+                 <DialogFooter className="print:hidden">
+                    <Button variant="outline" onClick={handlePrint}>
+                        <Printer className="mr-2 h-4 w-4" />
+                        Print
+                    </Button>
+                </DialogFooter>
+                 <style jsx global>{`
+                    @media print {
+                        body {
+                            background: none !important;
+                        }
+                        main, header, .print-hidden {
+                            display: none !important;
+                        }
+                        .print-visible {
+                            display: block !important;
+                        }
+                        @page {
+                          size: auto;
+                          margin: 0.5in;
+                        }
+                    }
+                `}</style>
             </DialogContent>
         </Dialog>
     )
