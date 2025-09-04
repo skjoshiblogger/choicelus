@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
@@ -94,6 +93,12 @@ const orders = [
     total: 180.00
   },
 ];
+
+export async function generateStaticParams() {
+  return orders.map((order) => ({
+    id: order.id,
+  }))
+}
 
 export default function OrderDetailsPage({ params }: { params: { id: string } }) {
   const router = useRouter();

@@ -153,6 +153,12 @@ const allUsers = [
   }
 ];
 
+export async function generateStaticParams() {
+    return allUsers.map((user) => ({
+        id: user.id,
+    }))
+}
+
 const roleColors: {[key: string]: 'default' | 'secondary' | 'destructive' | 'outline' | null | undefined } = {
     'ASM': 'destructive',
     'SO': 'secondary',

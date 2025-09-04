@@ -22,6 +22,12 @@ const tasks = [
     { id: '3', title: "Restock Product X", status: "Completed", priority: "Low", assignee: "Anjali Sharma", createdBy: 'MD', category: "General" },
 ];
 
+export async function generateStaticParams() {
+    return tasks.map((task) => ({
+        id: task.id,
+    }))
+}
+
 // Assume the logged in user is the creator for this task for demo purposes
 const loggedInUser = 'Anjali Sharma';
 
