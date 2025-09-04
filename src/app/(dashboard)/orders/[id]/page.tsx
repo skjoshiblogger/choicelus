@@ -91,7 +91,7 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
   return (
     <div className="flex flex-col gap-4 max-w-4xl mx-auto">
        <div className="flex items-center justify-end print:hidden">
-          <Button variant="outline" onClick={handlePrint}>
+          <Button variant="default" onClick={handlePrint}>
             <Printer className="mr-2 h-4 w-4" /> Print Packing Slip
           </Button>
       </div>
@@ -188,8 +188,9 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
             .print\\:border-none {
               border: none !important;
             }
-            .print\\:block {
-                display: block !important;
+             @page {
+                size: A5;
+                margin: 1cm;
             }
           }
       `}</style>
