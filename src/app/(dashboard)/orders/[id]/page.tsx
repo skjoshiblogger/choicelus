@@ -17,7 +17,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { Badge } from '@/components/ui/badge';
 
 // Mock Data - in a real app, you'd fetch this
 const orders = [
@@ -46,50 +45,23 @@ const orders = [
     total: 119.98
   },
   { 
-    id: 'ORD003', 
-    customer: 'Noah Williams', 
-    customerType: 'Super Stockist',
-    date: '2023-06-25', 
-    salesman: 'John Doe',
-    items: [
-        { product: 'Garam Masala', variant: '10 mrp - 50 gm', quantity: 10, price: 10 },
-        { product: 'Extra Virgin Olive Oil', variant: '500ml', quantity: 3, price: 18.25 },
-    ],
-    total: 154.75
-  },
-   { 
-    id: 'ORD004', 
-    customer: 'Emma Brown', 
-    customerType: 'C&F',
-    date: '2023-06-26', 
-    salesman: 'Jane Smith',
-    items: [
-        { product: 'Aromatic Bliss Coffee Beans', variant: '1kg', quantity: 1, price: 54.99 },
-    ],
-    total: 54.99
-  },
-   { 
-    id: 'ORD005', 
-    customer: 'James Jones', 
-    customerType: 'Retailer',
-    date: '2023-06-27', 
-    salesman: 'John Doe',
-    items: [
-        { product: 'Shambhar Masala', variant: '100gm', quantity: 8, price: 12 },
-        { product: 'Gourmet Pasta', variant: '500gm', quantity: 4, price: 6.50 },
-    ],
-    total: 122.00
-  },
-   { 
-    id: '493', 
-    customer: 'Kamal Tea Company- Nohar', 
+    id: '495', 
+    customer: 'Aggarwal Wholesale Bhandar-Anupgarh', 
     customerType: 'Distributor',
-    date: '2025-08-30', 
+    date: '2025-09-02', 
     salesman: 'Lalchand',
     items: [
-        { product: 'Garam Masala', variant: '100gm', quantity: 9, price: 20.00 },
+        { product: 'Amchur Powder', variant: '100gm', quantity: 30, price: 10 },
+        { product: 'Channa Masala', variant: '100gm', quantity: 30, price: 12 },
+        { product: 'Chat Masala', variant: '100gm', quantity: 40, price: 11 },
+        { product: 'Garam Masala', variant: '10gm', quantity: 400, price: 1 },
+        { product: 'Jeera Powder', variant: '100gm', quantity: 30, price: 15 },
+        { product: 'Kashmiri Mirch', variant: '100gm', quantity: 30, price: 18 },
+        { product: 'Meat Masala', variant: '10gm', quantity: 400, price: 1.5 },
+        { product: 'Sunth Powder', variant: '100gm', quantity: 30, price: 14 },
+        { product: 'Tea Masala', variant: '25gm', quantity: 40, price: 8 },
     ],
-    total: 180.00
+    total: 154.75
   },
 ];
 
@@ -117,22 +89,72 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
   };
 
   return (
-    <div className="flex flex-col gap-4">
-       <div className="flex items-center justify-between print:hidden">
-          <Button variant="outline" size="icon" onClick={() => router.back()}>
-            <ArrowLeft className="h-4 w-4" />
+    <div className="flex flex-col gap-4 max-w-4xl mx-auto">
+       <div className="flex items-center justify-end print:hidden">
+          <Button variant="outline" onClick={handlePrint}>
+            <Printer className="mr-2 h-4 w-4" /> Print Packing Slip
           </Button>
-          <div className="flex gap-2">
-            <Button variant="outline" onClick={handlePrint}>
-              <Printer className="mr-2 h-4 w-4" /> Print
+      </div>
+       <Card className="p-6 print:shadow-none print:border-none">
+        <CardHeader className="p-0 mb-6">
+            <CardTitle className="text-3xl font-bold">Packing Slip</CardTitle>
+            <div className="text-muted-foreground mt-2 space-y-1">
+                <p><span className="font-semibold text-foreground">Order ID:</span> {order.id}</p>
+                <p><span className="font-semibold text-foreground">Distributor:</span> {order.customer}</p>
+                <p><span className="font-semibold text-foreground">Order Date:</span> {order.date}</p>
+            </div>
+        </CardHeader>
+        <CardContent className="p-0">
+            <h2 className="text-xl font-semibold mb-2">Order Items</h2>
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead className="w-[80px]">Sr No.</TableHead>
+                        <TableHead>Product Name</TableHead>
+                        <TableHead>Variant</TableHead>
+                        <TableHead className="text-right">Quantity</TableHead>
+                        <TableHead className="text-right">Packed Quantity</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {order.items.map((item, index) => (
+                        <TableRow key={index}>
+                            <TableCell>{index + 1}</TableCell>
+                            <TableCell>{item.product}</TableCell>
+                            <TableCell>{item.variant}</TableCell>
+                            <TableCell className="text-right">{item.quantity}</TableCell>
+                            <TableCell className="text-right"></TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+             <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div className="space-y-2">
+                    <div className="border-b-2 border-dashed"></div>
+                    <p className="text-center text-sm font-medium">Packed By</p>
+                </div>
+                 <div className="space-y-2">
+                    <div className="border-b-2 border-dashed"></div>
+                    <p className="text-center text-sm font-medium">Checked By</p>
+                </div>
+                 <div className="space-y-2">
+                    <div className="border-b-2 border-dashed"></div>
+                    <p className="text-center text-sm font-medium">Total Bags</p>
+                </div>
+            </div>
+        </CardContent>
+       </Card>
+        <div className="flex justify-start items-center gap-2 print:hidden mt-4">
+            <Button variant="secondary" onClick={() => router.push('/orders')} className="bg-green-600 hover:bg-green-700 text-white">
+                <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
             </Button>
-            <Button variant="outline" onClick={handleEdit}>
-              <Edit className="mr-2 h-4 w-4" /> Edit
+            <Button variant="default" onClick={handleEdit} className="bg-blue-600 hover:bg-blue-700 text-white">
+                <Edit className="mr-2 h-4 w-4" /> Edit Order
             </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
                 <Button variant="destructive">
-                  <Trash2 className="mr-2 h-4 w-4" /> Delete
+                  <Trash2 className="mr-2 h-4 w-4" /> Delete Order
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
@@ -148,50 +170,7 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
-          </div>
-      </div>
-       <Card className="p-6 print:shadow-none print:border-none">
-        <CardHeader className="text-center p-0 mb-8">
-            <CardTitle className="text-3xl">Packing Slip</CardTitle>
-            <CardDescription>Order #{order.id}</CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
-            <div className="grid grid-cols-2 gap-4 mb-8">
-                <div>
-                    <h3 className="font-semibold mb-2">Ordered by</h3>
-                    <p className="font-bold text-lg">{order.customer}</p>
-                    <Badge variant="outline">{order.customerType}</Badge>
-                </div>
-                <div className="text-right">
-                    <h3 className="font-semibold mb-2">Details</h3>
-                    <p>Date: {order.date}</p>
-                    <p>Salesman: {order.salesman}</p>
-                </div>
-            </div>
-
-            <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead>Product</TableHead>
-                        <TableHead>Variant</TableHead>
-                        <TableHead className="text-right">Quantity</TableHead>
-                    </TableRow>
-                </TableHeader>
-                <TableBody>
-                    {order.items.map((item, index) => (
-                        <TableRow key={index}>
-                            <TableCell>{item.product}</TableCell>
-                            <TableCell>{item.variant}</TableCell>
-                            <TableCell className="text-right">{item.quantity}</TableCell>
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
-             <div className="mt-8 text-right">
-                <p>Signature: _________________________</p>
-            </div>
-        </CardContent>
-       </Card>
+        </div>
        <style jsx global>{`
           @media print {
             body {
@@ -200,16 +179,17 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
             main {
               padding: 0 !important;
             }
-            .group\\/sidebar-wrapper > div:first-child, /* Sidebar */
-            header, /* Header */
             .print\\:hidden {
-              display: none;
+              display: none !important;
             }
             .print\\:shadow-none {
               box-shadow: none !important;
             }
             .print\\:border-none {
               border: none !important;
+            }
+            .print\\:block {
+                display: block !important;
             }
           }
       `}</style>
