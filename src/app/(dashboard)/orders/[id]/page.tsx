@@ -95,16 +95,15 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
             <Printer className="mr-2 h-4 w-4" /> Print Packing Slip
           </Button>
       </div>
-       <Card className="p-6 print:shadow-none print:border-none">
-        <CardHeader className="p-0 mb-6">
-            <CardTitle className="text-3xl font-bold">Packing Slip</CardTitle>
-            <div className="text-muted-foreground mt-2 space-y-1">
+       <div className="p-6 print:shadow-none print:border-none border rounded-lg bg-card text-card-foreground">
+            <h1 className="text-2xl font-bold">Packing Slip</h1>
+            <div className="mt-4 p-4 border-2 border-dashed rounded-lg space-y-1">
                 <p><span className="font-semibold text-foreground">Order ID:</span> {order.id}</p>
                 <p><span className="font-semibold text-foreground">Distributor:</span> {order.customer}</p>
                 <p><span className="font-semibold text-foreground">Order Date:</span> {order.date}</p>
             </div>
-        </CardHeader>
-        <CardContent className="p-0">
+        
+            <div className="mt-6">
             <h2 className="text-xl font-semibold mb-2">Order Items</h2>
             <Table>
                 <TableHeader>
@@ -128,22 +127,8 @@ export default function OrderDetailsPage({ params }: { params: { id: string } })
                     ))}
                 </TableBody>
             </Table>
-             <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div className="space-y-2">
-                    <div className="border-b-2 border-dashed"></div>
-                    <p className="text-center text-sm font-medium">Packed By</p>
-                </div>
-                 <div className="space-y-2">
-                    <div className="border-b-2 border-dashed"></div>
-                    <p className="text-center text-sm font-medium">Checked By</p>
-                </div>
-                 <div className="space-y-2">
-                    <div className="border-b-2 border-dashed"></div>
-                    <p className="text-center text-sm font-medium">Total Bags</p>
-                </div>
             </div>
-        </CardContent>
-       </Card>
+       </div>
         <div className="flex justify-start items-center gap-2 print:hidden mt-4">
             <Button variant="secondary" onClick={() => router.push('/orders')} className="bg-green-600 hover:bg-green-700 text-white">
                 <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
