@@ -17,8 +17,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogClose, DialogDescription } from "@/components/ui/dialog";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useState, useMemo } from "react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar } from "@/components/ui/calendar"
@@ -36,6 +34,8 @@ import {
   AlertDialogFooter,
   AlertDialogDescription,
 } from "@/components/ui/alert-dialog"
+import { OrderDetailsDialog } from "@/components/orders/order-details-dialog";
+import { DispatchDialog } from "@/components/orders/dispatch-dialog";
 
 const orders = [
   { 
@@ -119,7 +119,7 @@ const orders = [
   },
 ];
 
-type Order = typeof orders[0];
+export type Order = typeof orders[0];
 
 function DatePickerWithRange({
   className,
@@ -347,14 +347,7 @@ export default function OrdersPage() {
                             </div>
                         </div>
                         <div className="flex items-center gap-1">
-                            <Dialog>
-                                <DialogTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="h-8 w-8">
-                                        <Eye className="h-4 w-4" />
-                                    </Button>
-                                </DialogTrigger>
-                                <OrderDetailsDialog order={order} />
-                            </Dialog>
+                            <OrderDetailsDialog order={order} />
                              <AlertDialog>
                                 <AlertDialogTrigger asChild>
                                     <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive">
@@ -406,138 +399,5 @@ export default function OrdersPage() {
         </div>
     )
 }
-
-function DispatchDialog({ order }: { order: Order }) {
-    const isDispatchable = order.status.toLowerCase() === 'pending' && order.customerType !== 'Retailer';
-    const [bags, setBags] = useState('');
-    const [transport, setTransport] = useState('');
-
-    const handleDispatch = () => {
-        if (!bags || !transport) {
-            alert("Please fill in all fields.");
-            return;
-        }
-        console.log(`Dispatching order ${order.id} with ${bags} bags via ${transport}`);
-        // Here you would update the order status in your backend
-    }
-
-    return (
-         <Dialog>
-            <DialogTrigger asChild>
-                <Button className="w-full" variant="default" disabled={!isDispatchable}>
-                    <Send className="mr-2 h-4 w-4" /> Mark Dispatched
-                </Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>Dispatch Order: {order.id}</DialogTitle>
-                    <DialogDescription>Enter the dispatch details for this order.</DialogDescription>
-                </DialogHeader>
-                <div className="grid gap-4 py-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="total-bags">Total Bags</Label>
-                        <Input id="total-bags" type="number" placeholder="Enter number of bags" value={bags} onChange={(e) => setBags(e.target.value)} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="transport-name">Transport Name</Label>
-                        <Input id="transport-name" placeholder="Enter name of transport" value={transport} onChange={(e) => setTransport(e.target.value)} />
-                    </div>
-                </div>
-                <DialogFooter>
-                    <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
-                    <Button onClick={handleDispatch}>Confirm Dispatch</Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-    )
-}
-
-function OrderDetailsDialog({ order }: { order: Order }) {
-    const getStatusVariant = (status: string) => {
-        switch (status.toLowerCase()) {
-            case 'pending': return 'destructive';
-            case 'delivered': return 'secondary';
-            case 'dispatched': return 'default';
-            case 'booked': return 'outline';
-            default: return 'default';
-        }
-    }
-
-    const totalAmount = order.items.reduce((acc, item) => acc + (item.quantity * item.price), 0);
-
-    return (
-        <DialogContent className="sm:max-w-3xl">
-        <DialogHeader>
-            <DialogTitle>Order Details</DialogTitle>
-        </DialogHeader>
-        <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="space-y-1">
-                    <p className="text-sm font-medium text-muted-foreground">Order ID</p>
-                    <p className="font-semibold">{order.id}</p>
-                </div>
-                <div className="space-y-1">
-                    <p className="text-sm font-medium text-muted-foreground">Date</p>
-                    <p className="font-semibold">{new Date(order.date).toLocaleDateString()}</p>
-                </div>
-                <div className="space-y-1">
-                    <p className="text-sm font-medium text-muted-foreground">Salesman</p>
-                    <p className="font-semibold">{order.salesman}</p>
-                </div>
-                <div className="space-y-1">
-                    <p className="text-sm font-medium text-muted-foreground">Ordered by</p>
-                    <p className="font-semibold">{order.customer}</p>
-                </div>
-                <div className="space-y-1">
-                    <p className="text-sm font-medium text-muted-foreground">Status</p>
-                    <Badge variant={getStatusVariant(order.status)} className="w-fit">{order.status}</Badge>
-                </div>
-                <div className="space-y-1">
-                    <p className="text-sm font-medium text-muted-foreground">Order Method</p>
-                    <p className="font-semibold">{order.orderMethod}</p>
-                </div>
-            </div>
-            <div>
-                <h3 className="text-lg font-semibold mb-2">Order Items</h3>
-                <Card>
-                    <CardContent className="p-0">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Product</TableHead>
-                                    <TableHead className="text-center">Quantity</TableHead>
-                                    <TableHead className="text-right">Price</TableHead>
-                                    <TableHead className="text-right">Total</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {order.items.map((item, index) => (
-                                    <TableRow key={index}>
-                                        <TableCell>
-                                            <div className="font-medium">{item.product}</div>
-                                            <div className="text-sm text-muted-foreground">{item.variant}</div>
-                                        </TableCell>
-                                        <TableCell className="text-center">{item.quantity}</TableCell>
-                                        <TableCell className="text-right">₹{item.price.toFixed(2)}</TableCell>
-                                        <TableCell className="text-right">₹{(item.quantity * item.price).toFixed(2)}</TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </CardContent>
-                </Card>
-            </div>
-            <div className="flex justify-end">
-                <div className="w-full max-w-xs space-y-2">
-                    <div className="flex justify-between font-semibold text-lg">
-                        <span>Total Amount:</span>
-                        <span>₹{totalAmount.toFixed(2)}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        </DialogContent>
-    )
-}
-
     
+
