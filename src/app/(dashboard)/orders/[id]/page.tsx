@@ -93,18 +93,11 @@ const orders = [
   },
 ];
 
-export async function generateStaticParams() {
-  return orders.map((order) => ({
-    id: order.id,
-  }))
-}
-
 export default function OrderDetailsPage({ params }: { params: { id: string } }) {
   const router = useRouter();
   const { id } = params;
-  const orderId = id.startsWith('ORD') ? id : `ORD${id.padStart(3, '0')}`; // Handle both formats for now
 
-  const order = orders.find((o) => o.id === id || o.id === orderId);
+  const order = orders.find((o) => o.id === id);
 
   if (!order) {
     return <div>Order not found</div>;
