@@ -17,7 +17,6 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { use } from 'react';
 import { Badge } from '@/components/ui/badge';
 
 // Mock Data - in a real app, you'd fetch this
@@ -102,7 +101,7 @@ export async function generateStaticParams() {
 
 export default function OrderDetailsPage({ params }: { params: { id: string } }) {
   const router = useRouter();
-  const id = use(params).id;
+  const { id } = params;
   const orderId = id.startsWith('ORD') ? id : `ORD${id.padStart(3, '0')}`; // Handle both formats for now
 
   const order = orders.find((o) => o.id === id || o.id === orderId);
