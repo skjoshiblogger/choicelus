@@ -343,23 +343,9 @@ export default function NewOrderPage() {
                   {orderItems.map((item, index) => (
                     <div key={index} className="grid grid-cols-1 md:grid-cols-[1fr_1fr_0.5fr_0.5fr_auto] gap-4 p-4 border rounded-lg relative">
                        <div className="absolute top-2 right-2 md:hidden">
-                         <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button type="button" variant="ghost" size="icon" className="h-7 w-7 text-destructive" disabled={orderItems.length === 1}>
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                    <AlertDialogDescription>This will remove the item from the order.</AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                    <AlertDialogAction onClick={() => handleRemoveItem(index)}>Remove Item</AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                         </AlertDialog>
+                         <Button type="button" variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => handleRemoveItem(index)}>
+                            <Trash2 className="h-4 w-4" />
+                         </Button>
                        </div>
                        <div className="space-y-2">
                          <Label htmlFor={`product-${index}`}>Product</Label>
@@ -388,23 +374,9 @@ export default function NewOrderPage() {
                          <Input id={`price-${index}`} type="number" value={item.price.toFixed(2)} readOnly />
                        </div>
                        <div className="hidden md:flex items-end">
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button type="button" variant="ghost" size="icon" className="text-destructive" disabled={orderItems.length === 1}>
-                                  <Trash2 className="h-4 w-4" />
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                    <AlertDialogDescription>This will remove the item from the order.</AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                    <AlertDialogAction onClick={() => handleRemoveItem(index)}>Remove Item</AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
+                         <Button type="button" variant="ghost" size="icon" className="text-destructive" onClick={() => handleRemoveItem(index)} disabled={orderItems.length === 1}>
+                            <Trash2 className="h-4 w-4" />
+                         </Button>
                        </div>
                     </div>
                   ))}
